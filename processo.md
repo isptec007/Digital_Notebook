@@ -21,8 +21,6 @@ Privilegiar a entrega funcional não significa abandonar a documentação. Produ
 
 ## 2. Equipa (Actividade 2)
 
-A Scrum Team é responsável pelo produto como um todo. Preencher os nomes reais e ajustar as linhas à dimensão do grupo antes de aprovar este documento.
-
 | Membro | Responsabilidade | Tarefas concretas |
 |---|---|---|
 | Delfina Ramos | Product Owner | Gerir e ordenar o Product Backlog, esclarecer requisitos com o coordenador e maximizar o valor do produto. |
