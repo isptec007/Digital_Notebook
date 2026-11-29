@@ -21,8 +21,6 @@ Privilegiar a entrega funcional não significa abandonar a documentação. Produ
 
 ## 2. Equipa (Actividade 2)
 
-A Scrum Team é responsável pelo produto como um todo. Preencher os nomes reais e ajustar as linhas à dimensão do grupo antes de aprovar este documento.
-
 | Membro | Responsabilidade | Tarefas concretas |
 |---|---|---|
 | Delfina Ramos | Product Owner | Gerir e ordenar o Product Backlog, esclarecer requisitos com o coordenador e maximizar o valor do produto. |
@@ -414,4 +412,4 @@ Todos os eventos devem ser registados no próprio dia por Pull Request. O relat�
 8. CHACON, S.; STRAUB, B. [Pro Git, 2.ª edição](https://git-scm.com/book/pt-pt/v2), 2014. Referência indicada no enunciado.
 9. PAIVA, Judson. *Lab #02 — Métodos ágeis com Scrum, Kanban, Git e GitHub: Caderneta Digital do Coordenador de Turno*. ISPTEC, 2026/2027. Actividades 1–14 e calendário.
 
-**Aprovação do acordo:** [Registar a data e decisão real do grupo].
+**Aprovação do acordo:** 27/11/2026.
