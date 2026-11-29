@@ -30,6 +30,26 @@ Gustavo:
   Ontem: nenhuma
   Hoje: Vou criar a estrutura de pastas do frontend
   Impedimentos: Nenhum
+### Dia2
+Arquimedes: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Delfina: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Evandro: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Gustavo: 
+  Ontem: Crie a estrutura de pastas do frontend
+  Hoje: Mapear as telas da caderneta digital
+  Impedimentos: Nenhum
+
+  
+  
 #### Decisões do grupo
 A equipa dará prioridade à criação da estrutura de pastas do frontend e do backend e definição das ferramentas a serem utilizadas para build e empacotamento
 ### Sprint Review
