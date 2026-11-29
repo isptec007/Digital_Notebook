@@ -1,0 +1,3 @@
+export default function Signup() {
+    return <h1> Welcome to the Signup page</h1>;
+}
