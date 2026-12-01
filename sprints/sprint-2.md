@@ -63,8 +63,8 @@ Evandro:
   Hoje: Configurar a estrutura inicial do backend, Implementar o docker-compose, Configurar o Swagger UI
   Impedimentos: Nenhum
 Gustavo: 
-  Ontem: nenhuma
-  Hoje: Vou criar a estrutura de pastas do frontend
+  Ontem: Mapear as telas da caderneta digital
+  Hoje: Nenhuma
   Impedimentos: Nenhum
 
   
@@ -83,7 +83,7 @@ definição das ferramentas a serem utilizadas para build e empacotamento
 
 #### O que funcionou bem
 * Configuração e validação bem-sucedida do ambiente Docker.
-* Identificação rápida dos gargalos de comunicação logo na primeira entrega.
+* Identificação dos gargalos de comunicação logo nas primeiras sprints
 
 #### O que precisa melhorar
 * **Colaboração e Trabalho em Equipa:** Superar a resistência inicial ao trabalho conjunto e melhorar o alinhamento contínuo entre os membros.
