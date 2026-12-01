@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Frontend — Caderneta Digital
 
-## Getting Started
+Frontend da Caderneta Digital do Coordenador de Turno. Esta aplicação apresenta as interfaces do MVP para autenticação, gestão de turmas e alunos, ocorrências escolares e relatórios.
 
-First, run the development server:
+## Tecnologias
+
+- Next.js 16.4.6
+- React 19.3.0
+- TypeScript 5
+- Tailwind CSS 4.3.3
+- pnpm 12.16.1
+- ESLint 9
+
+## Pré-requisitos
+
+- Git
+- Node.js 20.9.0 ou superior
+- pnpm 12.16.1
+
+Para activar a versão do pnpm utilizada pelo projecto:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack enable
+corepack prepare pnpm@12.16.1 --activate
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Confirme as ferramentas instaladas:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+node --version
+pnpm --version
+git --version
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Instalação
 
-## Learn More
+Na raiz do repositório:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+git clone https://github.com/isptec007/Digital_Notebook.git
+cd Digital_Notebook/src/front
+pnpm install --frozen-lockfile
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Se o projecto já tiver sido clonado, execute apenas:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd Digital_Notebook/src/front
+pnpm install --frozen-lockfile
+```
 
-## Deploy on Vercel
+O frontend deve ser executado a partir desta pasta porque é nela que existem o `package.json` e o `pnpm-lock.yaml`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Executar em desenvolvimento
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm dev
+```
+
+A aplicação estará disponível em `http://localhost:3000`.
+
+O servidor é actualizado automaticamente após alterações aos ficheiros da pasta `app`.
+
+## Comandos disponíveis
+
+| Comando | Descrição |
+|---|---|
+| `pnpm dev` | Inicia o servidor de desenvolvimento |
+| `pnpm lint` | Executa o ESLint |
+| `pnpm build` | Compila e valida a aplicação para produção |
+| `pnpm start` | Inicia a versão compilada localmente |
+
+Depois de `pnpm build`, execute `pnpm start` para testar o resultado de produção.
+
+## Estrutura principal
+
+```text
+src/front/
+├── app/                 # Páginas e layouts do App Router
+├── public/              # Ficheiros estáticos
+├── next.config.ts       # Configuração do Next.js
+├── package.json         # Dependências e scripts
+├── pnpm-lock.yaml       # Versões exactas das dependências
+└── tsconfig.json        # Configuração do TypeScript
+```
+
+## Variáveis de ambiente
+
+Neste estado do projecto, o frontend inicia sem configuração adicional. Caso o backend seja integrado e necessite de uma API, a configuração local deverá ser adicionada a um ficheiro `src/front/.env.local`. Não partilhe ou versione secrets nesse ficheiro.
+
+## Backend
+
+Ainda não existe uma implementação em `src/back/`. A tecnologia do backend ainda não foi definida pela equipa. Enquanto a API não estiver disponível, o frontend funciona apenas com os recursos implementados no repositório.
