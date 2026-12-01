@@ -30,6 +30,24 @@ Gustavo:
   Ontem: nenhuma
   Hoje: Vou criar a estrutura de pastas do frontend
   Impedimentos: Nenhum
+
+### Dia4
+Arquimedes: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Delfina: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Evandro: 
+  Ontem: 
+  Hoje: Configurar a estrutura inicial do backend, Implementar o docker-compose, Configurar o Swagger UI
+  Impedimentos: Nenhum
+Gustavo: 
+  Ontem: nenhuma
+  Hoje: Vou criar a estrutura de pastas do frontend
+  Impedimentos: Nenhum
 #### Decisões do grupo
 A equipa dará prioridade à criação da estrutura de pastas do frontend e do backend e definição das ferramentas a serem utilizadas para build e empacotamento
 ### Sprint Review
