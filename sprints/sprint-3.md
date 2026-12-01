@@ -1,6 +1,7 @@
 # Sprint 3
 
 **Período:** `02/12/2026` a `05/12/2026`
+
 **Equipa:** Arquimedes, Delfina, Evandro, Gustavo
 
 ## Sprint Planning — `02/12/2026`
@@ -49,7 +50,7 @@
 | :--- | :--- | :--- | :--- |
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | Configurar a estrutura inicial do backend, implementar o docker-compose e configurar o Swagger UI | Nenhum |
+| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]*|
 | **Gustavo** |  *[Preencher]*|  *[Preencher]* |  *[Preencher]* |
 
 
