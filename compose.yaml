@@ -1,48 +1,102 @@
-
 services:
-
-  # Base de dados
   postgres:
     image: postgres:17
-    container_name: minha-db
     environment:
-      POSTGRES_DB: minha_database
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: ${DB_DATABASE:-digital_notebook}
+      POSTGRES_USER: ${DB_USER:-digital_notebook}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env da raiz}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5435}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d minha_database"]
-      interval: 5s
+      # A ligação TCP evita sinalizar prontidão durante a inicialização do volume.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
       timeout: 5s
-      retries: 10
+      retries: 20
 
-  # Backend Spring Boot
   backend:
-    build: ./src/backend
-    container_name: meu-backend
-    ports:
-      - "8080:8080"
+    build:
+      context: ./src/backend
+      target: development
+    init: true
+    command: ["sh", "-c", "node ace migration:run && exec node ace serve --hmr"]
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/minha_database
-      SPRING_DATASOURCE_USERNAME: admin
-      SPRING_DATASOURCE_PASSWORD: password123
+      NODE_ENV: development
+      TZ: UTC
+      HOST: 0.0.0.0
+      PORT: 3333
+      APP_KEY: ${APP_KEY:-}
+      APP_URL: http://localhost:${BACKEND_PORT:-3333}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SESSION_DRIVER: cookie
+      SWAGGER_ENABLED: "${SWAGGER_ENABLED:-true}"
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:${FRONTEND_PORT:-3000}}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-digital_notebook}
+      DB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env da raiz}
+      DB_DATABASE: ${DB_DATABASE:-digital_notebook}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3333}:3333"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const socket = require('node:net').connect(3333, '127.0.0.1')
+          socket.on('connect', () => socket.end())
+          socket.on('error', () => process.exit(1))
+      interval: 3s
+      timeout: 5s
+      retries: 20
     depends_on:
       postgres:
         condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: ./src/backend
+          target: /app
+          initial_sync: true
+          ignore:
+            - .adonisjs/
+            - package.json
+            - package-lock.json
+            - Dockerfile
+        - action: rebuild
+          path: ./src/backend/package.json
+        - action: rebuild
+          path: ./src/backend/package-lock.json
+        - action: rebuild
+          path: ./src/backend/Dockerfile
 
-  # Frontend Next.js
   frontend:
-    build: ./src/front
-    container_name: meu-frontend
+    build:
+      context: ./src/front
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-3333}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8080
+      NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-3333}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:3000')
+            .then((response) => process.exit(response.ok ? 0 : 1))
+            .catch(() => process.exit(1))
+      interval: 3s
+      timeout: 5s
+      retries: 20
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   postgres_data:

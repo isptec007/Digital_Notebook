@@ -1,35 +1,22 @@
-
-# Etapa 1: construir o frontend
-FROM node:22-alpine AS build
-
+FROM node:24-bookworm-slim AS base
 WORKDIR /app
+RUN chown node:node /app
 
-# Ativar o Corepack para disponibilizar o pnpm
-RUN corepack enable
+FROM base AS development
+COPY --chown=node:node package.json package-lock.json ./
+USER node
+RUN npm ci
+COPY --chown=node:node . .
+EXPOSE 3333
+CMD ["node", "ace", "serve", "--hmr"]
 
-# Copiar os ficheiros de dependências
-COPY package.json pnpm-lock.yaml ./
+FROM development AS build
+RUN npm run build
 
-# Instalar as dependências
-RUN pnpm install --frozen-lockfile
-
-# Copiar o restante código
-COPY . .
-
-# Construir a aplicação Next.js
-RUN pnpm build
-
-# Etapa 2: executar o frontend
-FROM node:22-alpine
-
-WORKDIR /app
-
-RUN corepack enable
-
-COPY --from=build /app ./
-
+FROM base AS production
 ENV NODE_ENV=production
-
-EXPOSE 3000
-
-CMD ["pnpm", "start"]
+COPY --from=build --chown=node:node /app/build/ ./
+USER node
+RUN npm ci --omit=dev
+EXPOSE 3333
+CMD ["node", "bin/server.js"]
