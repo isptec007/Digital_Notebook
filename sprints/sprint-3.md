@@ -21,7 +21,7 @@
 
 | Membro | Ontem | Hoje | Impedimentos |
 | :--- | :--- | :--- | :--- |
-| **Arquimedes** | nenhuma | finalizar modelo conceitual e logico | nenhuma |
+| **Arquimedes** | nenhuma |  finalizar modelo conceitual e logico | nenhuma |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Gustavo** |  *[Preencher]* |  *[Preencher]* |  *[Preencher]* |
