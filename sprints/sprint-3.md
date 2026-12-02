@@ -7,10 +7,19 @@
 ## Sprint Planning — `02/12/2026`
 
 ### Objetivo da Sprint
-> 
+> Implementar o registo de ocorrências na caderneta
 
 ### Issues Selecionadas
-* 
+* T05 — Criar o protótipo da interface
+* T06 - Implementar autenticação de utilizadores
+* T07 — Implementar controlo de acesso por perfil
+* T08 — Criar a estrutura de navegação do sistema
+* T09 — Implementar gestão de turmas
+* T10 — Implementar cadastro de alunos
+* T11 — Implementar consulta e edição de alunos
+* T12 — Implementar registo de ocorrências
+* T13 — Associar vários alunos a uma ocorrência
+* T14 — Implementar consulta e edição de ocorrências
 
 ### Decisões do Grupo
 * 
@@ -24,7 +33,7 @@
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** |  *[Preencher]* |  *[Preencher]* |  *[Preencher]* |
+| **Gustavo** |  nenhuma | Coordenadar o sprint planing  |  nenhum |
 
 ### Dia2
 
