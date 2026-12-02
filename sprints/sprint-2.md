@@ -50,9 +50,9 @@ Gustavo:
 
 ### Dia4
 Arquimedes: 
-  Ontem:
-  Hoje:
-  Impedimentos:
+  Ontem: criar estrutura do backend, e preparar o ambiente docker
+  Hoje: fazer o modelo conceitual
+  Impedimentos: nenhum
 Delfina: 
   Ontem:
   Hoje:
