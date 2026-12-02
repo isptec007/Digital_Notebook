@@ -138,6 +138,7 @@ o projecto utiliza uma base de dados relacional
 o modelo logico encontra se disponivel em:
 
 [Visualizar Modelo Logico](docs/modelagem/modelo-logico.jpg)
+[Visualizar Modelo Logico](docs/modelagem/modelo-conceitual.jpg)
 
 ## Equipa
 
