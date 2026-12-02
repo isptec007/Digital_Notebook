@@ -131,6 +131,14 @@ O desenvolvimento segue Scrum e Kanban, com cinco Sprints de quatro dias reais. 
 - GitHub Projects: [\[Adicionar URL do quadro\]](https://github.com/orgs/isptec007/projects/3)
 - Repositório: [\[Adicionar URL do repositório\]](https://github.com/isptec007/Digital_Notebook)
 
+## Modelagem da Base de dados
+
+o projecto utiliza uma base de dados relacional 
+
+o modelo logico encontra se disponivel em:
+
+[Visualizar Modelo Logico](docs/modelagem/modelo-logico.jpg)
+
 ## Equipa
 
 - Turma: M3
