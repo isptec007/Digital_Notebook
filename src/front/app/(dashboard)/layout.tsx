@@ -11,6 +11,8 @@ import {
   FileText,
   Settings,
   Bell,
+  ClipboardCheck,
+  History,
 } from "lucide-react";
 
 const menuItems = [
@@ -21,6 +23,16 @@ const menuItems = [
     label: "Ocorrências escolares",
     href: "/gestao-de-ocorrencias-escolares",
     icon: ClipboardList,
+  },
+  {
+    label: "Registo de medidas",
+    href: "/registo-de-medidas",
+    icon: ClipboardCheck,
+  },
+  {
+    label: "Histórico do aluno",
+    href: "/historico-do-aluno",
+    icon: History,
   },
   {
     label: "Relatórios e fecho",
