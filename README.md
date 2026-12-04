@@ -31,7 +31,93 @@ Digital_Notebook/
 
 ## Documentação técnica
 
-As tecnologias, dependências e instruções de instalação e execução local serão documentadas nesta secção à medida que o ambiente de desenvolvimento for definido.
+### Tecnologias
+
+#### Frontend
+
+| Tecnologia | Versão/uso no projecto |
+|---|---|
+| Next.js | 16.4.6 — framework React e roteamento da aplicação |
+| React | 19.3.0 — construção da interface |
+| TypeScript | 5 — tipagem estática |
+| Tailwind CSS | 4.3.3 — estilos e layout |
+| pnpm | 12.16.1 — gestão de dependências |
+| ESLint | 9 — análise estática do código |
+
+O frontend está localizado em `src/front/`. Os ficheiros de configuração e as páginas da aplicação usam a estrutura App Router do Next.js.
+
+#### Backend
+
+Ainda não existe uma implementação de backend no repositório. Por isso, a linguagem, framework, API e base de dados devem ser definidos pela equipa antes da integração.
+
+O backend deverá ser criado em `src/back/` e a aplicação será considerada integrada quando o frontend passar a consumir os seus endpoints para autenticação, turmas, alunos e ocorrências.
+
+### Pré-requisitos
+
+Todos os membros devem instalar:
+
+- Git
+- Node.js 20.9 ou superior
+- pnpm 12.16.1
+
+O pnpm pode ser activado com Corepack:
+
+```bash
+corepack enable
+corepack prepare pnpm@12.16.1 --activate
+```
+
+Verifique a instalação:
+
+```bash
+node --version
+pnpm --version
+git --version
+```
+
+### Execução local
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/isptec007/Digital_Notebook.git
+cd Digital_Notebook
+```
+
+2. Instale as dependências do frontend:
+
+```bash
+cd src/front
+pnpm install --frozen-lockfile
+```
+
+O comando `--frozen-lockfile` usa exactamente as versões registradas em `pnpm-lock.yaml`.
+
+3. Inicie o servidor de desenvolvimento:
+
+```bash
+pnpm dev
+```
+
+4. Abra `http://localhost:3000` no navegador.
+
+O servidor recarrega automaticamente quando os ficheiros são alterados.
+
+### Comandos do frontend
+
+Execute estes comandos dentro da pasta `src/front`:
+
+| Comando | Finalidade |
+|---|---|
+| `pnpm install --frozen-lockfile` | Instalar as dependências registadas no lockfile |
+| `pnpm dev` | Executar a aplicação em modo desenvolvimento |
+| `pnpm lint` | Verificar erros e problemas de estilo |
+| `pnpm build` | Gerar e validar a versão de produção |
+| `pnpm start` | Executar localmente a versão já compilada |
+
+### Configuração de ambiente
+
+Atualmente o frontend não exige variáveis de ambiente para iniciar. Caso o backend passe a exigir configuração, cada membro deverá criar o ficheiro local `.env.local` em `src/front/` com base em um `.env.example` fornecido pela equipa. Não devem ser submetidos ao Git ficheiros `.env.local`, segredos ou credenciais.
 
 ## Manual do utilizador
 
