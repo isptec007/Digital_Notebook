@@ -21,8 +21,10 @@ Digital_Notebook/
 ├── docs/          # Requisitos e documentação
 ├── sprints/       # Registos das cinco Sprints
 ├── src/
-│   ├── back/      # Backend
-│   └── front/     # Frontend
+│   ├── backend/   # AdonisJS, Lucid, Swagger UI e testes
+│   └── front/     # Next.js
+├── compose.yaml   # PostgreSQL, backend e frontend
+├── .env.example  # Configuração local do Compose
 ├── .gitignore
 ├── LICENSE
 ├── processo.md    # Acordo de trabalho da equipa
@@ -125,7 +127,18 @@ O manual será actualizado à medida que os módulos do MVP forem disponibilizad
 
 ## Relatório de testes
 
-Os cenários de teste, resultados e evidências serão registados nesta secção ou num documento associado. Todos os dados pessoais utilizados nos testes e demonstrações devem ser fictícios.
+Os testes iniciais cobrem a interface Swagger UI, os ficheiros locais, o documento OpenAPI e a ausência da rota de cadastro do starter kit. Executa estes comandos na raiz com o ambiente Docker configurado.
+
+```bash
+docker compose run --rm --no-deps -e SWAGGER_ENABLED=true backend npm test
+docker compose run --rm --no-deps backend npm run lint
+docker compose run --rm --no-deps backend npm run typecheck
+docker compose run --rm --no-deps backend npm run build
+```
+
+Na verificação inicial, passaram os dois testes funcionais, o lint, a verificação de tipos e a compilação. O Compose iniciou os três serviços com sucesso. O Swagger abriu no Chromium e o histórico das migrações foi preservado após reiniciar o PostgreSQL.
+
+Todos os dados pessoais utilizados nos testes e demonstrações devem ser fictícios.
 
 ## Gestão do projecto
 

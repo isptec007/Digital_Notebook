@@ -1,0 +1,30 @@
+
+# Dependências Node
+node_modules/
+.next/
+out/
+
+# Ficheiros de ambiente
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.class
+
+# IDEs
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Docker
+*.tar

@@ -30,6 +30,45 @@ Gustavo:
   Ontem: nenhuma
   Hoje: Vou criar a estrutura de pastas do frontend
   Impedimentos: Nenhum
+### Dia2
+Arquimedes: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Delfina: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Evandro: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Gustavo: 
+  Ontem: Crie a estrutura de pastas do frontend
+  Hoje: Mapear as telas da caderneta digital
+  Impedimentos: Nenhum
+
+
+### Dia4
+Arquimedes: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Delfina: 
+  Ontem:
+  Hoje:
+  Impedimentos:
+Evandro: 
+  Ontem: 
+  Hoje: Configurar a estrutura inicial do backend, Implementar o docker-compose, Configurar o Swagger UI
+  Impedimentos: Nenhum
+Gustavo: 
+  Ontem: Mapear as telas da caderneta digital
+  Hoje: Nenhuma
+  Impedimentos: Nenhum
+
+  
+  
 #### Decisões do grupo
 A equipa dará prioridade à criação da estrutura de pastas do frontend e do backend e 
 definição das ferramentas a serem utilizadas para build e empacotamento
@@ -44,7 +83,7 @@ definição das ferramentas a serem utilizadas para build e empacotamento
 
 #### O que funcionou bem
 * Configuração e validação bem-sucedida do ambiente Docker.
-* Identificação rápida dos gargalos de comunicação logo na primeira entrega.
+* Identificação dos gargalos de comunicação logo nas primeiras sprints
 
 #### O que precisa melhorar
 * **Colaboração e Trabalho em Equipa:** Superar a resistência inicial ao trabalho conjunto e melhorar o alinhamento contínuo entre os membros.
