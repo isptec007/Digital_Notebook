@@ -9,9 +9,9 @@ export interface ApiDefinition {
   }
   users: {
     store: typeof routes['users.store']
-    index: typeof routes['users.index']
     me: typeof routes['users.me']
     updateMe: typeof routes['users.update_me']
+    index: typeof routes['users.index']
     show: typeof routes['users.show']
     update: typeof routes['users.update']
     destroy: typeof routes['users.destroy']

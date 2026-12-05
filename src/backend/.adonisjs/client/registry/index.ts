@@ -32,12 +32,6 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"users"]],
     types: placeholder as Registry['users.store']['types'],
   },
-  'users.index': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/users',
-    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
-    types: placeholder as Registry['users.index']['types'],
-  },
   'users.me': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/users/me',
@@ -49,6 +43,12 @@ const routes = {
     pattern: '/api/v1/users/me',
     tokens: [[0,"api"],[0,"v1"],[0,"users"],[0,"me"]],
     types: placeholder as Registry['users.update_me']['types'],
+  },
+  'users.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/users',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
+    types: placeholder as Registry['users.index']['types'],
   },
   'users.show': {
     methods: ["GET","HEAD"],

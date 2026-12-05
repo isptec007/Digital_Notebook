@@ -3,28 +3,43 @@ info:
   title: API de Gestão Académica
   version: 1.0.0
   description: |
-    Documentação inicial da API baseada no modelo lógico fornecido.
-    Os endpoints são uma proposta de desenho REST e devem ser ajustados
-    conforme as regras de negócio e a implementação dos Controllers.
+    API de gestão académica. As rotas académicas requerem o perfil COORDENADOR;
+    a gestão de utilizadores e perfis requer o perfil ADMIN.
 servers:
   - url: http://localhost:3333/api/v1
     description: Ambiente local de desenvolvimento
 
 tags:
   - name: Autenticação
+    description: Login público; logout e consulta de perfil exigem token válido.
   - name: Utilizadores
+    description: Registo é público; consulta/gestão de contas é ADMIN; perfil próprio requer autenticação.
   - name: Pessoas
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Alunos
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Funcionários
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Encarregados
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Cursos
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Turmas
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Turnos
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Matrículas
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Ocorrências
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Testemunhos
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Participações
+    description: Todas as operações requerem autenticação e perfil COORDENADOR.
   - name: Administração
+    description: Operações de administração restritas ao perfil ADMIN.
+  - name: Coordenadores
+    description: Gestão de perfis de coordenador restrita ao perfil ADMIN.
 
 components:
   securitySchemes:
@@ -52,8 +67,10 @@ components:
           writeOnly: true
         tipo:
           type: string
+          enum: [ADMIN, COORDENADOR, USER]
         estado:
           type: string
+          enum: [ACTIVE, INACTIVE, SUSPENDED]
     Pessoa:
       type: object
       properties:
@@ -287,7 +304,7 @@ paths:
     post:
       tags: [Autenticação]
       summary: Iniciar sessão
-      description: Endpoint proposto. Deve validar as credenciais e devolver um token de acesso.
+      description: Valida as credenciais e devolve um Access Token com validade de 30 dias.
       security: []
       requestBody:
         required: true
@@ -326,6 +343,8 @@ paths:
       responses:
         '200':
           description: Sessão terminada
+        '401':
+          description: Token ausente ou inválido
   /auth/me:
     get:
       tags: [Autenticação]
@@ -339,11 +358,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '401':
+          description: Token ausente ou inválido
 
   /users:
     get:
       tags: [Utilizadores]
       summary: Listar utilizadores
+      description: Requer autenticação e perfil ADMIN.
       security:
         - bearerAuth: []
       responses:
@@ -355,10 +377,14 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
     post:
       tags: [Utilizadores]
       summary: Registar utilizador
-      description: Rota pública proposta para criação de conta. A password deve ser recebida em texto e guardada como hash pelo backend.
+      description: Registo público; o backend força tipo USER e estado ACTIVE e devolve um Access Token. A password é guardada como hash.
       security: []
       requestBody:
         required: true
@@ -378,17 +404,21 @@ paths:
                 password:
                   type: string
                   format: password
-                tipo:
-                  type: string
-                estado:
-                  type: string
       responses:
         '201':
-          description: Utilizador criado
+          description: Utilizador criado e autenticado
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+                  token:
+                    type: string
+                  type:
+                    type: string
+                    example: Bearer
         '422':
           description: Dados inválidos
 
@@ -403,6 +433,7 @@ paths:
     get:
       tags: [Utilizadores]
       summary: Consultar utilizador por identificador
+      description: Requer autenticação e perfil ADMIN.
       security:
         - bearerAuth: []
       responses:
@@ -414,9 +445,14 @@ paths:
                 $ref: '#/components/schemas/User'
         '404':
           description: Utilizador não encontrado
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
     put:
       tags: [Utilizadores]
       summary: Atualizar utilizador
+      description: Requer autenticação e perfil ADMIN; alterações de tipo/estado usam a rota de administração.
       security:
         - bearerAuth: []
       requestBody:
@@ -424,15 +460,28 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/User'
+              type: object
+              properties:
+                nome:
+                  type: string
+                username:
+                  type: string
+                email:
+                  type: string
+                  format: email
       responses:
         '200':
           description: Utilizador atualizado
         '404':
           description: Utilizador não encontrado
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
     delete:
       tags: [Utilizadores]
       summary: Eliminar utilizador
+      description: Requer autenticação e perfil ADMIN.
       security:
         - bearerAuth: []
       responses:
@@ -440,6 +489,10 @@ paths:
           description: Utilizador eliminado
         '404':
           description: Utilizador não encontrado
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
 
   /pessoas:
     get:
@@ -1434,6 +1487,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '401':
+          description: Token ausente ou inválido
     patch:
       tags: [Utilizadores]
       summary: Atualizar o próprio perfil
@@ -1456,11 +1511,14 @@ paths:
       responses:
         '200':
           description: Perfil atualizado
+        '401':
+          description: Token ausente ou inválido
 
   /coordenadores:
     get:
       tags: [Coordenadores]
       summary: Listar perfis de coordenador
+      description: Requer autenticação e perfil ADMIN.
       security:
         - bearerAuth: []
       responses:
@@ -1472,10 +1530,16 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Coordenador'
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
     post:
       tags: [Coordenadores]
       summary: Associar um utilizador a um perfil de coordenador
-      description: Operação restrita a administradores; o utilizador tem de existir.
+      description: >
+        Operação restrita a administradores. O utilizador tem de existir, estar activo
+        e ter perfil USER. A alteração do perfil e a criação do registo são transaccionais.
       security:
         - bearerAuth: []
       requestBody:
@@ -1499,6 +1563,8 @@ paths:
                 $ref: '#/components/schemas/Coordenador'
         '403':
           description: Sem permissão de administrador
+        '401':
+          description: Token ausente ou inválido
         '404':
           description: Utilizador não encontrado
         '409':
@@ -1514,6 +1580,7 @@ paths:
     get:
       tags: [Coordenadores]
       summary: Consultar perfil de coordenador
+      description: Requer autenticação e perfil ADMIN.
       security:
         - bearerAuth: []
       responses:
@@ -1525,6 +1592,10 @@ paths:
                 $ref: '#/components/schemas/Coordenador'
         '404':
           description: Coordenador não encontrado
+        '401':
+          description: Token ausente ou inválido
+        '403':
+          description: Sem permissão de administrador
     put:
       tags: [Coordenadores]
       summary: Atualizar perfil de coordenador
@@ -1546,12 +1617,17 @@ paths:
           description: Perfil atualizado
         '403':
           description: Sem permissão de administrador
+        '401':
+          description: Token ausente ou inválido
         '404':
           description: Coordenador não encontrado
     delete:
       tags: [Coordenadores]
       summary: Remover perfil de coordenador
-      description: Remove apenas o perfil especializado, não a conta do utilizador. Restrito a administradores.
+      description: >
+        Restrito a administradores. Remove apenas o perfil especializado e reverte o
+        utilizador para USER; a conta não é apagada. A operação falha se houver registos
+        académicos associados.
       security:
         - bearerAuth: []
       responses:
@@ -1559,6 +1635,10 @@ paths:
           description: Perfil removido
         '403':
           description: Sem permissão de administrador
+        '401':
+          description: Token ausente ou inválido
+        '409':
+          description: Existem registos académicos associados ao coordenador
         '404':
           description: Coordenador não encontrado
 
@@ -1566,7 +1646,9 @@ paths:
     patch:
       tags: [Administração]
       summary: Alterar tipo ou estado de um utilizador
-      description: Deve exigir autenticação e autorização de administrador.
+      description: >
+        Requer autenticação e perfil ADMIN. O tipo COORDENADOR deve ser atribuído
+        através de POST /coordenadores para manter a relação consistente.
       security:
         - bearerAuth: []
       parameters:
@@ -1584,13 +1666,19 @@ paths:
               properties:
                 tipo:
                   type: string
+                  enum: [ADMIN, USER]
                 estado:
                   type: string
+                  enum: [ACTIVE, INACTIVE, SUSPENDED]
       responses:
         '200':
           description: Utilizador atualizado
         '403':
           description: Sem permissão de administrador
+        '401':
+          description: Token ausente ou inválido
+        '409':
+          description: Remova primeiro o perfil de coordenador para alterar o tipo
 
 security:
   - bearerAuth: []

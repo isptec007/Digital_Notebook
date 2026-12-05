@@ -14,7 +14,8 @@ type FieldRule =
   | 'date'
   | 'time'
   | 'userType'
-  | 'optionalUserType'
+  | 'adminUserType'
+  | 'optionalAdminUserType'
   | 'userStatus'
   | 'optionalUserStatus'
 
@@ -72,10 +73,13 @@ function isValidValue(value: unknown, rule: FieldRule) {
   if (rule === 'time') {
     return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value)
   }
-  if (rule === 'userType' || rule === 'optionalUserType') {
-    if (rule === 'optionalUserType' && value === undefined) {
-      return true
-    }
+  if (rule === 'userType') {
+    return value === 'ADMIN' || value === 'COORDENADOR' || value === 'USER'
+  }
+  if (rule === 'optionalAdminUserType' && value === undefined) {
+    return true
+  }
+  if (rule === 'adminUserType' || rule === 'optionalAdminUserType') {
     return value === 'ADMIN' || value === 'USER'
   }
   if (rule === 'optionalUserStatus' && value === undefined) {
@@ -124,12 +128,6 @@ export function toApiRecord(model: {
       value,
     ])
   )
-}
-
-export function requireAdmin(userType: string) {
-  if (userType !== 'ADMIN') {
-    throw new Exception('Apenas administradores podem executar esta operação.', { status: 403 })
-  }
 }
 
 export function toApiUser(user: {

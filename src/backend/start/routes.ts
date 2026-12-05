@@ -33,21 +33,24 @@ const api = router.group(() => {
     })
     .prefix('/auth')
 
+  router.post('/users', [UsersController, 'store'])
+
   router
     .group(() => {
-      router.post('/', [UsersController, 'store'])//register
-      router
-        .group(() => {
-          router.get('/', [UsersController, 'index'])
-          router.get('/me', [UsersController, 'me'])
-          router.patch('/me', [UsersController, 'updateMe'])
-          router.get('/:id', [UsersController, 'show'])
-          router.put('/:id', [UsersController, 'update'])
-          router.delete('/:id', [UsersController, 'destroy'])
-        })
-        .use(middleware.auth())
+      router.get('/users/me', [UsersController, 'me'])
+      router.patch('/users/me', [UsersController, 'updateMe'])
     })
-    .prefix('/users')
+    .use(middleware.auth())
+
+  router
+    .group(() => {
+      router.get('/users', [UsersController, 'index'])
+      router.get('/users/:id', [UsersController, 'show'])
+      router.put('/users/:id', [UsersController, 'update'])
+      router.delete('/users/:id', [UsersController, 'destroy'])
+    })
+    .use(middleware.auth())
+    .use(middleware.admin())
 
   router
     .group(() => {
@@ -61,6 +64,7 @@ const api = router.group(() => {
     })
     .prefix('/pessoas')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -74,6 +78,7 @@ const api = router.group(() => {
     })
     .prefix('/alunos')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -90,6 +95,7 @@ const api = router.group(() => {
     })
     .prefix('/turmas')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -103,6 +109,7 @@ const api = router.group(() => {
     })
     .prefix('/funcionarios')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -116,6 +123,7 @@ const api = router.group(() => {
     })
     .prefix('/encarregados')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -129,6 +137,7 @@ const api = router.group(() => {
     })
     .prefix('/cursos')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -142,6 +151,7 @@ const api = router.group(() => {
     })
     .prefix('/turnos')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -155,6 +165,7 @@ const api = router.group(() => {
     })
     .prefix('/matriculas')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -168,6 +179,7 @@ const api = router.group(() => {
     })
     .prefix('/ocorrencias')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -181,6 +193,7 @@ const api = router.group(() => {
     })
     .prefix('/testemunhos')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -193,6 +206,7 @@ const api = router.group(() => {
     })
     .prefix('/participacoes')
     .use(middleware.auth())
+    .use(middleware.coordinator())
 
   router
     .group(() => {
@@ -200,6 +214,7 @@ const api = router.group(() => {
     })
     .prefix('/admin/users')
     .use(middleware.auth())
+    .use(middleware.admin())
 
   router
     .group(() => {
@@ -211,5 +226,6 @@ const api = router.group(() => {
     })
     .prefix('/coordenadores')
     .use(middleware.auth())
+    .use(middleware.admin())
 })
 api.prefix('/api/v1')

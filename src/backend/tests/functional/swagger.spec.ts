@@ -1,13 +1,24 @@
 import { test } from '@japa/runner'
 import type { OpenAPIV3_1 } from 'openapi-types'
+import env from '#start/env'
+
+const swaggerEnabled = env.get(
+  'SWAGGER_ENABLED',
+  env.get('NODE_ENV') !== 'production'
+)
 
 test.group('Documentação da API', () => {
   test('serve a interface do Swagger e os ficheiros locais', async ({ client, assert }) => {
     const page = await client.get('/docs').header('accept', 'text/html')
+    if (!swaggerEnabled) {
+      page.assertStatus(404)
+      return
+    }
+
     page.assertStatus(200)
     assert.match(page.header('content-type') ?? '', /text\/html/)
     page.assertTextIncludes('SwaggerUIBundle')
-    page.assertTextIncludes('/openapi.json')
+    page.assertTextIncludes('/openapi.yaml')
 
     const css = await client.get('/docs/swagger-ui.css')
     css.assertStatus(200)
@@ -18,7 +29,19 @@ test.group('Documentação da API', () => {
     assert.match(bundle.header('content-type') ?? '', /javascript/)
   })
 
-  test('publica a especificação inicial sem operações do MVP', async ({ client, assert }) => {
+  test('serve a especificação implementada em YAML', async ({ client, assert }) => {
+    if (!swaggerEnabled) {
+      const disabledSpec = await client.get('/openapi.yaml')
+      disabledSpec.assertStatus(404)
+      return
+    }
+
+    const yaml = await client.get('/openapi.yaml')
+    yaml.assertStatus(200)
+    assert.match(yaml.header('content-type') ?? '', /application\/yaml/)
+    yaml.assertTextIncludes('/coordenadores')
+    yaml.assertTextIncludes('COORDENADOR')
+
     const spec = await client.get('/openapi.json')
     spec.assertStatus(200)
     assert.match(spec.header('content-type') ?? '', /application\/json/)

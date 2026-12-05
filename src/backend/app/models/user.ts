@@ -6,7 +6,7 @@ import { type AccessToken, DbAccessTokensProvider } from '@adonisjs/auth/access_
 import { column } from '@adonisjs/lucid/orm'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static accessTokens = DbAccessTokensProvider.forModel(User, {expiresIn: '30 days'})
+  static accessTokens = DbAccessTokensProvider.forModel(User, { expiresIn: '30 days' })
   declare currentAccessToken?: AccessToken
 
   @column()
