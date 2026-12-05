@@ -42,7 +42,7 @@
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** |  *[Preencher]* |  *[Preencher]* |  *[Preencher]* |
+| **Gustavo** |  Coordenadar o sprint planing |  Prototipar a tela de login e navegação entre as paginas |  *[Preencher]* |
 
 ### Dia3
 
@@ -51,7 +51,7 @@
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Gustavo** | Prototipar a tela de login e navegação entre paginas| Prototipar as telas restantes da caderneta do coordenador do curso | nenhuma |
 
 ### Dia4
 
@@ -60,7 +60,7 @@
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]*|
-| **Gustavo** |  *[Preencher]*|  *[Preencher]* |  *[Preencher]* |
+| **Gustavo** |  Prototipar as telas restantes da caderneta do coordenador de turma| Desenhar o diagrama de casos de uso da caderneta digital do coordenador de turma |  *[Preencher]* |
 
 
 ## Sprint Review
