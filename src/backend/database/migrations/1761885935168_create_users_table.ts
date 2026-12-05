@@ -1,3 +1,4 @@
+
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
@@ -10,6 +11,9 @@ export default class extends BaseSchema {
       table.string('email', 254).notNullable().unique()
       table.string('password').notNullable()
 
+      table.enum('user_type', ['ADMIN', 'USER']).notNullable().defaultTo('USER')
+      table.enum('status', ['ACTIVE', 'INACTIVE', 'SUSPENDED']).notNullable().defaultTo('ACTIVE')
+
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()
     })
@@ -19,3 +23,4 @@ export default class extends BaseSchema {
     this.schema.dropTable(this.tableName)
   }
 }
+  
