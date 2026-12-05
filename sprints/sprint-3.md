@@ -30,7 +30,7 @@
 
 | Membro | Ontem | Hoje | Impedimentos |
 | :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Arquimedes** | finalizar modelo logico | criando migrations e os models | nenhum |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Gustavo** |  *[Preencher]* |  *[Preencher]* |  *[Preencher]* |
@@ -39,7 +39,7 @@
 
 | Membro | Ontem | Hoje | Impedimentos |
 | :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Arquimedes** | criando migrations e os models | implementar as rotas e os coontrollers | nenhum |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
