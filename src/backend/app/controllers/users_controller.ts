@@ -3,6 +3,7 @@ import hash from '@adonisjs/core/services/hash'
 import { Exception } from '@adonisjs/core/exceptions'
 import { requireAdmin, routeId, toApiUser, validateBody } from '#services/api'
 import User from '#models/user'
+//import { DbAccessTokensProvider } from '@adonisjs/auth/access'
 
 export default class UsersController {
   async index({ response }: HttpContext) {
@@ -36,8 +37,7 @@ async store({ request, response }: HttpContext) {
   })
 
   // 3. Gerar Access Token
-  const accessToken = await User.accessTokens.create(user)
-
+const accessToken = await User.accessTokens.create(user)
   // 4. Retornar utilizador e token
   return response.created({
     user: toApiUser(user),
