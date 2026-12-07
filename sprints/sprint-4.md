@@ -4,7 +4,7 @@
 
 **Equipa:** Arquimedes, Delfina, Evandro, Gustavo
 
-## Sprint Planning — `07/12/2026`
+## Sprint Planning — `06/12/2026`
 
 ### Objetivo da Sprint
 
