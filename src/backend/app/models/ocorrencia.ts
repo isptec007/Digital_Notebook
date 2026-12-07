@@ -1,47 +1,37 @@
-import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, SnakeCaseNamingStrategy, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
-import Coordenador from '#models/coordenador'
-import Participacao from '#models/participacao'
-import Testemunho from '#models/testemunho'
+import OcorrenciaAluno from '#models/ocorrencia_aluno'
+import User from '#models/user'
 
 export default class Ocorrencia extends BaseModel {
   static table = 'ocorrencias'
-  static primaryKey = 'idOcorrencia'
+  static namingStrategy = new SnakeCaseNamingStrategy()
 
   @column({ isPrimary: true })
-  declare idOcorrencia: number
-
-  @column.date()
-  declare data: DateTime
+  declare id: number
 
   @column()
-  declare hora: string
+  declare titulo: string
+
+  @column.dateTime()
+  declare ocorridaEm: DateTime
 
   @column()
   declare local: string
 
   @column()
-  declare tipo: string
-
-  @column()
-  declare gravidade: string
-
-  @column()
   declare descricao: string
 
   @column()
-  declare estado: string
+  declare criadaPorId: number
 
-  @column()
-  declare idCoordenador: number
+  @column.dateTime({ autoCreate: true })
+  declare criadaEm: DateTime
 
-  @belongsTo(() => Coordenador, { foreignKey: 'idCoordenador' })
-  declare coordenador: BelongsTo<typeof Coordenador>
+  @belongsTo(() => User, { foreignKey: 'criadaPorId' })
+  declare autor: BelongsTo<typeof User>
 
-  @hasMany(() => Participacao, { foreignKey: 'idOcorrencia' })
-  declare participacoes: HasMany<typeof Participacao>
-
-  @hasMany(() => Testemunho, { foreignKey: 'idOcorrencia' })
-  declare testemunhos: HasMany<typeof Testemunho>
+  @hasMany(() => OcorrenciaAluno)
+  declare envolvidos: HasMany<typeof OcorrenciaAluno>
 }

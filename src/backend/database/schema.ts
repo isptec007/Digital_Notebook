@@ -7,26 +7,17 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
-export class AdminSchema extends BaseModel {
-  static $columns = ['idUsuario', 'nivelAcesso'] as const
-  $columns = AdminSchema.$columns
-  @column({ isPrimary: true })
-  declare idUsuario: number
-  @column()
-  declare nivelAcesso: string
-}
-
 export class AlunoSchema extends BaseModel {
-  static $columns = ['idCoordenador', 'idEncarregado', 'idPessoa', 'numeroProcesso'] as const
+  static $columns = ['id', 'nome', 'numeroProcesso', 'turmaId'] as const
   $columns = AlunoSchema.$columns
-  @column()
-  declare idCoordenador: number
-  @column()
-  declare idEncarregado: number
   @column({ isPrimary: true })
-  declare idPessoa: number
+  declare id: number
+  @column()
+  declare nome: string
   @column()
   declare numeroProcesso: string
+  @column()
+  declare turmaId: number
 }
 
 export class AuthAccessTokenSchema extends BaseModel {
@@ -54,186 +45,62 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
-export class CoordenadorSchema extends BaseModel {
-  static $columns = ['areaCoordenacao', 'createdAt', 'idUsuario', 'updatedAt'] as const
-  $columns = CoordenadorSchema.$columns
-  @column()
-  declare areaCoordenacao: string
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime | null
-  @column({ isPrimary: true })
-  declare idUsuario: number
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-}
-
-export class CursoSchema extends BaseModel {
-  static $columns = ['area', 'duracaoAnos', 'idCurso', 'nome'] as const
-  $columns = CursoSchema.$columns
-  @column()
-  declare area: string
-  @column()
-  declare duracaoAnos: number
-  @column({ isPrimary: true })
-  declare idCurso: number
-  @column()
-  declare nome: string
-}
-
-export class EncarregadoSchema extends BaseModel {
-  static $columns = ['email', 'idEncarregado', 'morada', 'nome', 'parentesco', 'profissao', 'telefone'] as const
-  $columns = EncarregadoSchema.$columns
-  @column()
-  declare email: string | null
-  @column({ isPrimary: true })
-  declare idEncarregado: number
-  @column()
-  declare morada: string | null
-  @column()
-  declare nome: string
-  @column()
-  declare parentesco: string
-  @column()
-  declare profissao: string | null
-  @column()
-  declare telefone: string | null
-}
-
-export class FuncionarioSchema extends BaseModel {
-  static $columns = ['cargo', 'departamento', 'idPessoa'] as const
-  $columns = FuncionarioSchema.$columns
-  @column()
-  declare cargo: string
-  @column()
-  declare departamento: string
-  @column({ isPrimary: true })
-  declare idPessoa: number
-}
-
-export class MatriculaSchema extends BaseModel {
-  static $columns = ['anoLectivo', 'dataMatricula', 'estado', 'idAluno', 'idCoordenador', 'idMatricula', 'idTurma'] as const
-  $columns = MatriculaSchema.$columns
-  @column()
-  declare anoLectivo: string
+export class MedidaSchema extends BaseModel {
+  static $columns = ['dataDecisao', 'descricao', 'id', 'ocorrenciaAlunoId'] as const
+  $columns = MedidaSchema.$columns
   @column.date()
-  declare dataMatricula: DateTime
+  declare dataDecisao: DateTime
   @column()
-  declare estado: string
-  @column()
-  declare idAluno: number
-  @column()
-  declare idCoordenador: number
+  declare descricao: string
   @column({ isPrimary: true })
-  declare idMatricula: number
+  declare id: number
   @column()
-  declare idTurma: number
+  declare ocorrenciaAlunoId: number
+}
+
+export class OcorrenciaAlunoSchema extends BaseModel {
+  static $columns = ['alunoId', 'id', 'ocorrenciaId', 'turmaIdNaOcorrencia'] as const
+  $columns = OcorrenciaAlunoSchema.$columns
+  @column()
+  declare alunoId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ocorrenciaId: number
+  @column()
+  declare turmaIdNaOcorrencia: number
 }
 
 export class OcorrenciaSchema extends BaseModel {
-  static $columns = ['data', 'descricao', 'estado', 'gravidade', 'hora', 'idCoordenador', 'idOcorrencia', 'local', 'tipo'] as const
+  static $columns = ['criadaEm', 'criadaPorId', 'descricao', 'id', 'local', 'ocorridaEm', 'titulo'] as const
   $columns = OcorrenciaSchema.$columns
-  @column.date()
-  declare data: DateTime
+  @column.dateTime()
+  declare criadaEm: DateTime
+  @column()
+  declare criadaPorId: number
   @column()
   declare descricao: string
-  @column()
-  declare estado: string
-  @column()
-  declare gravidade: string
-  @column()
-  declare hora: string
-  @column()
-  declare idCoordenador: number
   @column({ isPrimary: true })
-  declare idOcorrencia: number
+  declare id: number
   @column()
   declare local: string
+  @column.dateTime()
+  declare ocorridaEm: DateTime
   @column()
-  declare tipo: string
-}
-
-export class ParticipacoeSchema extends BaseModel {
-  static $columns = ['idOcorrencia', 'idPessoa', 'papelNaOcorrencia'] as const
-  $columns = ParticipacoeSchema.$columns
-  @column({ isPrimary: true })
-  declare idOcorrencia: number
-  @column()
-  declare idPessoa: number
-  @column()
-  declare papelNaOcorrencia: string
-}
-
-export class PessoaSchema extends BaseModel {
-  static $columns = ['dataNascimento', 'email', 'genero', 'idPessoa', 'nome', 'papel', 'telefone'] as const
-  $columns = PessoaSchema.$columns
-  @column.date()
-  declare dataNascimento: DateTime
-  @column()
-  declare email: string | null
-  @column()
-  declare genero: string
-  @column({ isPrimary: true })
-  declare idPessoa: number
-  @column()
-  declare nome: string
-  @column()
-  declare papel: string
-  @column()
-  declare telefone: string | null
-}
-
-export class TestemunhoSchema extends BaseModel {
-  static $columns = ['data', 'idOcorrencia', 'idPessoa', 'idTestemunho', 'texto'] as const
-  $columns = TestemunhoSchema.$columns
-  @column.date()
-  declare data: DateTime
-  @column()
-  declare idOcorrencia: number
-  @column()
-  declare idPessoa: number
-  @column({ isPrimary: true })
-  declare idTestemunho: number
-  @column()
-  declare texto: string
-}
-
-export class TurmaTurnoSchema extends BaseModel {
-  static $columns = ['idTurma', 'idTurno'] as const
-  $columns = TurmaTurnoSchema.$columns
-  @column({ isPrimary: true })
-  declare idTurma: number
-  @column()
-  declare idTurno: number
+  declare titulo: string
 }
 
 export class TurmaSchema extends BaseModel {
-  static $columns = ['anoLectivo', 'idCoordenador', 'idCurso', 'idTurma', 'nome', 'sala'] as const
+  static $columns = ['anoLectivo', 'codigo', 'id', 'nome'] as const
   $columns = TurmaSchema.$columns
   @column()
   declare anoLectivo: string
   @column()
-  declare idCoordenador: number
-  @column()
-  declare idCurso: number
+  declare codigo: string
   @column({ isPrimary: true })
-  declare idTurma: number
+  declare id: number
   @column()
   declare nome: string
-  @column()
-  declare sala: string
-}
-
-export class TurnoSchema extends BaseModel {
-  static $columns = ['designacao', 'horaFim', 'horaInicio', 'idTurno'] as const
-  $columns = TurnoSchema.$columns
-  @column()
-  declare designacao: string
-  @column()
-  declare horaFim: string
-  @column()
-  declare horaInicio: string
-  @column({ isPrimary: true })
-  declare idTurno: number
 }
 
 export class UserSchema extends BaseModel {

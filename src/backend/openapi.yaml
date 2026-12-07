@@ -1,310 +1,15 @@
 openapi: 3.0.3
 info:
-  title: API de Gestão Académica
+  title: Caderneta Digital do Coordenador de Turno
   version: 1.0.0
-  description: |
-    API de gestão académica. As rotas académicas requerem o perfil COORDENADOR;
-    a gestão de utilizadores e perfis requer o perfil ADMIN.
 servers:
-  - url: http://localhost:3333/api/v1
-    description: Ambiente local de desenvolvimento
-
-tags:
-  - name: Autenticação
-    description: Login público; logout e consulta de perfil exigem token válido.
-  - name: Utilizadores
-    description: Registo é público; consulta/gestão de contas é ADMIN; perfil próprio requer autenticação.
-  - name: Pessoas
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Alunos
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Funcionários
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Encarregados
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Cursos
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Turmas
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Turnos
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Matrículas
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Ocorrências
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Testemunhos
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Participações
-    description: Todas as operações requerem autenticação e perfil COORDENADOR.
-  - name: Administração
-    description: Operações de administração restritas ao perfil ADMIN.
-  - name: Coordenadores
-    description: Gestão de perfis de coordenador restrita ao perfil ADMIN.
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: Opaque
-      description: Token de acesso emitido pelo sistema de autenticação.
-  schemas:
-    User:
-      type: object
-      properties:
-        id_usuario:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        username:
-          type: string
-        email:
-          type: string
-          format: email
-        senha_hash:
-          type: string
-          writeOnly: true
-        tipo:
-          type: string
-          enum: [ADMIN, COORDENADOR, USER]
-        estado:
-          type: string
-          enum: [ACTIVE, INACTIVE, SUSPENDED]
-    Pessoa:
-      type: object
-      properties:
-        id_pessoa:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        data_nascimento:
-          type: string
-          format: date
-        genero:
-          type: string
-        telefone:
-          type: string
-        email:
-          type: string
-          format: email
-        papel:
-          type: string
-    Aluno:
-      type: object
-      properties:
-        id_pessoa:
-          type: integer
-          format: int64
-        numero_processo:
-          type: string
-        id_encarregado:
-          type: integer
-          format: int64
-        id_coordenador:
-          type: integer
-          format: int64
-    Funcionario:
-      type: object
-      properties:
-        id_pessoa:
-          type: integer
-          format: int64
-        cargo:
-          type: string
-        departamento:
-          type: string
-    Encarregado:
-      type: object
-      properties:
-        id_encarregado:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        parentesco:
-          type: string
-        telefone:
-          type: string
-        email:
-          type: string
-          format: email
-        morada:
-          type: string
-        profissao:
-          type: string
-    Curso:
-      type: object
-      properties:
-        id_curso:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        duracao_anos:
-          type: integer
-          format: int64
-        area:
-          type: string
-    Turma:
-      type: object
-      properties:
-        id_turma:
-          type: integer
-          format: int64
-        nome:
-          type: string
-        ano_lectivo:
-          type: string
-        sala:
-          type: string
-        id_curso:
-          type: integer
-          format: int64
-        id_coordenador:
-          type: integer
-          format: int64
-    Turno:
-      type: object
-      properties:
-        id_turno:
-          type: integer
-          format: int64
-        designacao:
-          type: string
-        hora_inicio:
-          type: string
-          format: time
-        hora_fim:
-          type: string
-          format: time
-    Matricula:
-      type: object
-      properties:
-        id_matricula:
-          type: integer
-          format: int64
-        data_matricula:
-          type: string
-          format: date
-        ano_lectivo:
-          type: string
-        estado:
-          type: string
-        id_aluno:
-          type: integer
-          format: int64
-        id_turma:
-          type: integer
-          format: int64
-        id_coordenador:
-          type: integer
-          format: int64
-    Ocorrencia:
-      type: object
-      properties:
-        id_ocorrencia:
-          type: integer
-          format: int64
-        data:
-          type: string
-          format: date
-        hora:
-          type: string
-          format: time
-        local:
-          type: string
-        tipo:
-          type: string
-        gravidade:
-          type: string
-        descricao:
-          type: string
-        estado:
-          type: string
-        id_coordenador:
-          type: integer
-          format: int64
-    Testemunho:
-      type: object
-      properties:
-        id_testemunho:
-          type: integer
-          format: int64
-        id_ocorrencia:
-          type: integer
-          format: int64
-        id_pessoa:
-          type: integer
-          format: int64
-        data:
-          type: string
-          format: date
-        texto:
-          type: string
-    Participacao:
-      type: object
-      properties:
-        id_ocorrencia:
-          type: integer
-          format: int64
-        id_pessoa:
-          type: integer
-          format: int64
-        papel_na_ocorrencia:
-          type: string
-    TurmaTurno:
-      type: object
-      properties:
-        id_turma:
-          type: integer
-          format: int64
-        id_turno:
-          type: integer
-          format: int64
-    Admin:
-      type: object
-      properties:
-        id_usuario:
-          type: integer
-          format: int64
-        nivel_acesso:
-          type: string
-    Coordenador:
-      type: object
-      properties:
-        id_usuario:
-          type: integer
-          format: int64
-        area_coordenacao:
-          type: string
-    Error:
-      type: object
-      properties:
-        message:
-          type: string
-        errors:
-          type: array
-          items:
-            type: object
-            properties:
-              field:
-                type: string
-              message:
-                type: string
-    Message:
-      type: object
-      properties:
-        message:
-          type: string
-
+  - url: /api/v1
+security:
+  - bearerAuth: []
 paths:
   /auth/login:
     post:
-      tags: [Autenticação]
       summary: Iniciar sessão
-      description: Valida as credenciais e devolve um Access Token com validade de 30 dias.
       security: []
       requestBody:
         required: true
@@ -314,1371 +19,360 @@ paths:
               type: object
               required: [email, password]
               properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  format: password
+                email: { type: string, format: email }
+                password: { type: string, format: password }
       responses:
         '200':
-          description: Autenticação realizada
+          description: Conta autenticada e token Bearer
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  token:
-                    type: string
-                  user:
-                    $ref: '#/components/schemas/User'
-        '401':
-          description: Credenciais inválidas
+                  user: { $ref: '#/components/schemas/Utilizador' }
+                  token: { type: string }
+        '400': { description: Credenciais inválidas }
+        '401': { description: Conta sem acesso }
+        '422': { $ref: '#/components/responses/Violacao' }
   /auth/logout:
     post:
-      tags: [Autenticação]
-      summary: Terminar sessão
-      security:
-        - bearerAuth: []
+      summary: Terminar a sessão actual
       responses:
-        '200':
-          description: Sessão terminada
-        '401':
-          description: Token ausente ou inválido
+        '200': { description: Token revogado }
+        '401': { $ref: '#/components/responses/SemSessao' }
   /auth/me:
     get:
-      tags: [Autenticação]
-      summary: Obter utilizador autenticado
-      security:
-        - bearerAuth: []
+      summary: Consultar a conta autenticada
       responses:
         '200':
-          description: Utilizador autenticado
+          description: Dados da conta
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          description: Token ausente ou inválido
-
-  /users:
+              schema: { $ref: '#/components/schemas/Utilizador' }
+        '401': { $ref: '#/components/responses/SemSessao' }
+  /turmas:
     get:
-      tags: [Utilizadores]
-      summary: Listar utilizadores
-      description: Requer autenticação e perfil ADMIN.
-      security:
-        - bearerAuth: []
+      summary: Listar turmas
       responses:
         '200':
-          description: Lista de utilizadores
+          description: Turmas por código
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
+                items: { $ref: '#/components/schemas/Turma' }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
     post:
-      tags: [Utilizadores]
-      summary: Registar utilizador
-      description: Registo público; o backend força tipo USER e estado ACTIVE e devolve um Access Token. A password é guardada como hash.
-      security: []
-      requestBody:
+      summary: Registar turma
+      requestBody: &turmaBody
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [nome, username, email, password]
-              properties:
-                nome:
-                  type: string
-                username:
-                  type: string
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                  format: password
+            schema: { $ref: '#/components/schemas/DadosTurma' }
       responses:
-        '201':
-          description: Utilizador criado e autenticado
+        '201': { description: Turma registada }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /turmas/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar a turma e os seus alunos
+      responses:
+        '200': { description: Turma com os alunos actuais }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarTurma
+      summary: Editar turma
+      requestBody: *turmaBody
+      responses:
+        '200': { description: Turma actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarTurma
+  /alunos:
+    get:
+      summary: Listar e pesquisar alunos
+      parameters:
+        - $ref: '#/components/parameters/Pesquisa'
+        - $ref: '#/components/parameters/Turma'
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/PorPagina'
+      responses:
+        '200': { description: Lista paginada de alunos com as turmas actuais }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
+    post:
+      summary: Registar aluno
+      requestBody: &alunoBody
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosAluno' }
+      responses:
+        '201': { description: Aluno registado }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /alunos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar um aluno
+      responses:
+        '200': { description: Ficha do aluno e turma actual }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarAluno
+      summary: Editar aluno ou transferi-lo para outra turma
+      requestBody: *alunoBody
+      responses:
+        '200': { description: Aluno actualizado }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarAluno
+  /alunos/{id}/historico:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar as ocorrências e medidas do aluno
+      responses:
+        '200':
+          description: Ficha e envolvimentos do aluno, com medidas individuais
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  user:
-                    $ref: '#/components/schemas/User'
-                  token:
-                    type: string
-                  type:
-                    type: string
-                    example: Bearer
-        '422':
-          description: Dados inválidos
-
-  /users/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de utilizador
-        schema:
-          type: integer
-    get:
-      tags: [Utilizadores]
-      summary: Consultar utilizador por identificador
-      description: Requer autenticação e perfil ADMIN.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Utilizador encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          description: Utilizador não encontrado
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
-    put:
-      tags: [Utilizadores]
-      summary: Atualizar utilizador
-      description: Requer autenticação e perfil ADMIN; alterações de tipo/estado usam a rota de administração.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                nome:
-                  type: string
-                username:
-                  type: string
-                email:
-                  type: string
-                  format: email
-      responses:
-        '200':
-          description: Utilizador atualizado
-        '404':
-          description: Utilizador não encontrado
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
-    delete:
-      tags: [Utilizadores]
-      summary: Eliminar utilizador
-      description: Requer autenticação e perfil ADMIN.
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Utilizador eliminado
-        '404':
-          description: Utilizador não encontrado
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
-
-  /pessoas:
-    get:
-      tags: [Pessoas]
-      summary: Listar pessoas
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de pessoas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Pessoa'
-    post:
-      tags: [Pessoas]
-      summary: Criar pessoa
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Pessoa'
-      responses:
-        '201':
-          description: Pessoa criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Pessoa'
-        '422':
-          description: Dados inválidos
-
-  /pessoas/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de pessoa
-        schema:
-          type: integer
-    get:
-      tags: [Pessoas]
-      summary: Consultar pessoa por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Pessoa encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Pessoa'
-        '404':
-          description: Pessoa não encontrado
-    put:
-      tags: [Pessoas]
-      summary: Atualizar pessoa
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Pessoa'
-      responses:
-        '200':
-          description: Pessoa atualizado
-        '404':
-          description: Pessoa não encontrado
-    delete:
-      tags: [Pessoas]
-      summary: Eliminar pessoa
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Pessoa eliminado
-        '404':
-          description: Pessoa não encontrado
-
-  /alunos:
-    get:
-      tags: [Alunos]
-      summary: Listar alunos
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de alunos
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Aluno'
-    post:
-      tags: [Alunos]
-      summary: Criar aluno
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Aluno'
-      responses:
-        '201':
-          description: Aluno criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Aluno'
-        '422':
-          description: Dados inválidos
-
-  /alunos/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de aluno
-        schema:
-          type: integer
-    get:
-      tags: [Alunos]
-      summary: Consultar aluno por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Aluno encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Aluno'
-        '404':
-          description: Aluno não encontrado
-    put:
-      tags: [Alunos]
-      summary: Atualizar aluno
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Aluno'
-      responses:
-        '200':
-          description: Aluno atualizado
-        '404':
-          description: Aluno não encontrado
-    delete:
-      tags: [Alunos]
-      summary: Eliminar aluno
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Aluno eliminado
-        '404':
-          description: Aluno não encontrado
-
-  /funcionarios:
-    get:
-      tags: [Funcionários]
-      summary: Listar funcionários
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de funcionários
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Funcionario'
-    post:
-      tags: [Funcionários]
-      summary: Criar funcionário
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Funcionario'
-      responses:
-        '201':
-          description: Funcionário criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Funcionario'
-        '422':
-          description: Dados inválidos
-
-  /funcionarios/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de funcionário
-        schema:
-          type: integer
-    get:
-      tags: [Funcionários]
-      summary: Consultar funcionário por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Funcionário encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Funcionario'
-        '404':
-          description: Funcionário não encontrado
-    put:
-      tags: [Funcionários]
-      summary: Atualizar funcionário
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Funcionario'
-      responses:
-        '200':
-          description: Funcionário atualizado
-        '404':
-          description: Funcionário não encontrado
-    delete:
-      tags: [Funcionários]
-      summary: Eliminar funcionário
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Funcionário eliminado
-        '404':
-          description: Funcionário não encontrado
-
-  /encarregados:
-    get:
-      tags: [Encarregados]
-      summary: Listar encarregados
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de encarregados
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Encarregado'
-    post:
-      tags: [Encarregados]
-      summary: Criar encarregado
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Encarregado'
-      responses:
-        '201':
-          description: Encarregado criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Encarregado'
-        '422':
-          description: Dados inválidos
-
-  /encarregados/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de encarregado
-        schema:
-          type: integer
-    get:
-      tags: [Encarregados]
-      summary: Consultar encarregado por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Encarregado encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Encarregado'
-        '404':
-          description: Encarregado não encontrado
-    put:
-      tags: [Encarregados]
-      summary: Atualizar encarregado
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Encarregado'
-      responses:
-        '200':
-          description: Encarregado atualizado
-        '404':
-          description: Encarregado não encontrado
-    delete:
-      tags: [Encarregados]
-      summary: Eliminar encarregado
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Encarregado eliminado
-        '404':
-          description: Encarregado não encontrado
-
-  /cursos:
-    get:
-      tags: [Cursos]
-      summary: Listar cursos
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de cursos
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Curso'
-    post:
-      tags: [Cursos]
-      summary: Criar curso
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Curso'
-      responses:
-        '201':
-          description: Curso criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Curso'
-        '422':
-          description: Dados inválidos
-
-  /cursos/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de curso
-        schema:
-          type: integer
-    get:
-      tags: [Cursos]
-      summary: Consultar curso por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Curso encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Curso'
-        '404':
-          description: Curso não encontrado
-    put:
-      tags: [Cursos]
-      summary: Atualizar curso
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Curso'
-      responses:
-        '200':
-          description: Curso atualizado
-        '404':
-          description: Curso não encontrado
-    delete:
-      tags: [Cursos]
-      summary: Eliminar curso
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Curso eliminado
-        '404':
-          description: Curso não encontrado
-
-  /turmas:
-    get:
-      tags: [Turmas]
-      summary: Listar turmas
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de turmas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Turma'
-    post:
-      tags: [Turmas]
-      summary: Criar turma
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Turma'
-      responses:
-        '201':
-          description: Turma criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Turma'
-        '422':
-          description: Dados inválidos
-
-  /turmas/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de turma
-        schema:
-          type: integer
-    get:
-      tags: [Turmas]
-      summary: Consultar turma por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Turma encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Turma'
-        '404':
-          description: Turma não encontrado
-    put:
-      tags: [Turmas]
-      summary: Atualizar turma
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Turma'
-      responses:
-        '200':
-          description: Turma atualizado
-        '404':
-          description: Turma não encontrado
-    delete:
-      tags: [Turmas]
-      summary: Eliminar turma
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Turma eliminado
-        '404':
-          description: Turma não encontrado
-
-  /turnos:
-    get:
-      tags: [Turnos]
-      summary: Listar turnos
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de turnos
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Turno'
-    post:
-      tags: [Turnos]
-      summary: Criar turno
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Turno'
-      responses:
-        '201':
-          description: Turno criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Turno'
-        '422':
-          description: Dados inválidos
-
-  /turnos/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de turno
-        schema:
-          type: integer
-    get:
-      tags: [Turnos]
-      summary: Consultar turno por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Turno encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Turno'
-        '404':
-          description: Turno não encontrado
-    put:
-      tags: [Turnos]
-      summary: Atualizar turno
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Turno'
-      responses:
-        '200':
-          description: Turno atualizado
-        '404':
-          description: Turno não encontrado
-    delete:
-      tags: [Turnos]
-      summary: Eliminar turno
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Turno eliminado
-        '404':
-          description: Turno não encontrado
-
-  /matriculas:
-    get:
-      tags: [Matrículas]
-      summary: Listar matrículas
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de matrículas
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Matricula'
-    post:
-      tags: [Matrículas]
-      summary: Criar matrícula
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Matricula'
-      responses:
-        '201':
-          description: Matrícula criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Matricula'
-        '422':
-          description: Dados inválidos
-
-  /matriculas/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de matrícula
-        schema:
-          type: integer
-    get:
-      tags: [Matrículas]
-      summary: Consultar matrícula por identificador
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Matrícula encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Matricula'
-        '404':
-          description: Matrícula não encontrado
-    put:
-      tags: [Matrículas]
-      summary: Atualizar matrícula
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Matricula'
-      responses:
-        '200':
-          description: Matrícula atualizado
-        '404':
-          description: Matrícula não encontrado
-    delete:
-      tags: [Matrículas]
-      summary: Eliminar matrícula
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Matrícula eliminado
-        '404':
-          description: Matrícula não encontrado
-
+                  aluno: { $ref: '#/components/schemas/Aluno' }
+                  envolvimentos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Envolvimento' }
+        '404': { $ref: '#/components/responses/Inexistente' }
   /ocorrencias:
     get:
-      tags: [Ocorrências]
-      summary: Listar ocorrências
-      security:
-        - bearerAuth: []
+      summary: Pesquisar ocorrências
+      parameters:
+        - $ref: '#/components/parameters/Pesquisa'
+        - name: turma_id
+          in: query
+          description: Turma do aluno à data do facto
+          schema: { type: integer, minimum: 1 }
+        - name: data
+          in: query
+          description: Data do facto no fuso Africa/Luanda
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/PorPagina'
       responses:
-        '200':
-          description: Lista de ocorrências
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Ocorrencia'
+        '200': { description: Lista paginada de ocorrências }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
     post:
-      tags: [Ocorrências]
-      summary: Criar ocorrência
-      security:
-        - bearerAuth: []
-      requestBody:
+      summary: Registar ocorrência e alunos envolvidos
+      requestBody: &ocorrenciaBody
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/Ocorrencia'
+            schema: { $ref: '#/components/schemas/DadosOcorrencia' }
       responses:
-        '201':
-          description: Ocorrência criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Ocorrencia'
-        '422':
-          description: Dados inválidos
-
+        '201': { description: Ocorrência registada pelo coordenador autenticado }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
   /ocorrencias/{id}:
     parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de ocorrência
-        schema:
-          type: integer
+      - $ref: '#/components/parameters/Id'
     get:
-      tags: [Ocorrências]
-      summary: Consultar ocorrência por identificador
-      security:
-        - bearerAuth: []
+      summary: Consultar a ocorrência e os alunos envolvidos
       responses:
         '200':
-          description: Ocorrência encontrado
+          description: Ocorrência com envolvidos, turmas históricas e medidas
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/Ocorrencia'
-        '404':
-          description: Ocorrência não encontrado
-    put:
-      tags: [Ocorrências]
-      summary: Atualizar ocorrência
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Ocorrencia'
+              schema: { $ref: '#/components/schemas/Ocorrencia' }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarOcorrencia
+      summary: Editar ocorrência e actualizar os envolvidos
+      description: Omitir alunos preserva as associações. Enviar a lista substitui as associações que podem ser alteradas.
+      requestBody: *ocorrenciaBody
       responses:
-        '200':
-          description: Ocorrência atualizado
-        '404':
-          description: Ocorrência não encontrado
-    delete:
-      tags: [Ocorrências]
-      summary: Eliminar ocorrência
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Ocorrência eliminado
-        '404':
-          description: Ocorrência não encontrado
-
-  /testemunhos:
-    get:
-      tags: [Testemunhos]
-      summary: Listar testemunhos
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de testemunhos
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Testemunho'
-    post:
-      tags: [Testemunhos]
-      summary: Criar testemunho
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Testemunho'
-      responses:
-        '201':
-          description: Testemunho criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Testemunho'
-        '422':
-          description: Dados inválidos
-
-  /testemunhos/{id}:
+        '200': { description: Ocorrência actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarOcorrencia
+  /ocorrencias/{id}/medidas:
     parameters:
-      - name: id
-        in: path
-        required: true
-        description: Identificador de testemunho
-        schema:
-          type: integer
+      - $ref: '#/components/parameters/Id'
     get:
-      tags: [Testemunhos]
-      summary: Consultar testemunho por identificador
-      security:
-        - bearerAuth: []
+      summary: Listar medidas aplicadas
       responses:
         '200':
-          description: Testemunho encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Testemunho'
-        '404':
-          description: Testemunho não encontrado
-    put:
-      tags: [Testemunhos]
-      summary: Atualizar testemunho
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Testemunho'
-      responses:
-        '200':
-          description: Testemunho atualizado
-        '404':
-          description: Testemunho não encontrado
-    delete:
-      tags: [Testemunhos]
-      summary: Eliminar testemunho
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Testemunho eliminado
-        '404':
-          description: Testemunho não encontrado
-
-  /participacoes:
-    get:
-      tags: [Participações]
-      summary: Listar participações
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de participações
+          description: Medidas com identificação do envolvimento e do aluno
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  $ref: '#/components/schemas/Participacao'
+                items: { $ref: '#/components/schemas/Medida' }
+        '404': { $ref: '#/components/responses/Inexistente' }
     post:
-      tags: [Participações]
-      summary: Registar participação de uma pessoa numa ocorrência
-      security:
-        - bearerAuth: []
+      summary: Aplicar medida a um aluno envolvido
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Participacao'
+              allOf:
+                - $ref: '#/components/schemas/DadosMedida'
+                - type: object
+                  required: [aluno_id]
+                  properties:
+                    aluno_id: { type: integer, minimum: 1 }
       responses:
-        '201':
-          description: Participação registada
-  /participacoes/{id_ocorrencia}/{id_pessoa}:
+        '201': { description: Medida registada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /ocorrencias/{id}/medidas/{medida_id}:
     parameters:
-      - name: id_ocorrencia
+      - $ref: '#/components/parameters/Id'
+      - name: medida_id
         in: path
         required: true
-        schema:
-          type: integer
-      - name: id_pessoa
-        in: path
-        required: true
-        schema:
-          type: integer
-    get:
-      tags: [Participações]
-      summary: Consultar uma participação pela chave composta
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Participação encontrada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Participacao'
-        '404':
-          description: Participação não encontrada
-    delete:
-      tags: [Participações]
-      summary: Remover uma participação
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Participação removida
-
-  /turmas/{id_turma}/turnos:
-    get:
-      tags: [Turmas, Turnos]
-      summary: Listar turnos associados a uma turma
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id_turma
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Turnos da turma
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Turno'
-    post:
-      tags: [Turmas, Turnos]
-      summary: Associar um turno a uma turma
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id_turma
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [id_turno]
-              properties:
-                id_turno:
-                  type: integer
-      responses:
-        '201':
-          description: Turno associado à turma
-  /turmas/{id_turma}/turnos/{id_turno}:
-    delete:
-      tags: [Turmas, Turnos]
-      summary: Remover associação entre turma e turno
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id_turma
-          in: path
-          required: true
-          schema:
-            type: integer
-        - name: id_turno
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '204':
-          description: Associação removida
-
-  /users/me:
-    get:
-      tags: [Utilizadores]
-      summary: Consultar o próprio perfil
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Perfil do utilizador autenticado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '401':
-          description: Token ausente ou inválido
-    patch:
-      tags: [Utilizadores]
-      summary: Atualizar o próprio perfil
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                nome:
-                  type: string
-                username:
-                  type: string
-                email:
-                  type: string
-                  format: email
-      responses:
-        '200':
-          description: Perfil atualizado
-        '401':
-          description: Token ausente ou inválido
-
-  /coordenadores:
-    get:
-      tags: [Coordenadores]
-      summary: Listar perfis de coordenador
-      description: Requer autenticação e perfil ADMIN.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Lista de coordenadores
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Coordenador'
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
-    post:
-      tags: [Coordenadores]
-      summary: Associar um utilizador a um perfil de coordenador
-      description: >
-        Operação restrita a administradores. O utilizador tem de existir, estar activo
-        e ter perfil USER. A alteração do perfil e a criação do registo são transaccionais.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [id_usuario, area_coordenacao]
-              properties:
-                id_usuario:
-                  type: integer
-                area_coordenacao:
-                  type: string
-      responses:
-        '201':
-          description: Perfil de coordenador criado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Coordenador'
-        '403':
-          description: Sem permissão de administrador
-        '401':
-          description: Token ausente ou inválido
-        '404':
-          description: Utilizador não encontrado
-        '409':
-          description: O utilizador já possui perfil de coordenador
-
-  /coordenadores/{id_usuario}:
-    parameters:
-      - name: id_usuario
-        in: path
-        required: true
-        schema:
-          type: integer
-    get:
-      tags: [Coordenadores]
-      summary: Consultar perfil de coordenador
-      description: Requer autenticação e perfil ADMIN.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Perfil encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Coordenador'
-        '404':
-          description: Coordenador não encontrado
-        '401':
-          description: Token ausente ou inválido
-        '403':
-          description: Sem permissão de administrador
+        schema: { type: integer, minimum: 1 }
     put:
-      tags: [Coordenadores]
-      summary: Atualizar perfil de coordenador
-      description: Operação restrita a administradores.
-      security:
-        - bearerAuth: []
+      summary: Editar descrição e data da decisão
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [area_coordenacao]
-              properties:
-                area_coordenacao:
-                  type: string
+            schema: { $ref: '#/components/schemas/DadosMedida' }
       responses:
-        '200':
-          description: Perfil atualizado
-        '403':
-          description: Sem permissão de administrador
-        '401':
-          description: Token ausente ou inválido
-        '404':
-          description: Coordenador não encontrado
-    delete:
-      tags: [Coordenadores]
-      summary: Remover perfil de coordenador
-      description: >
-        Restrito a administradores. Remove apenas o perfil especializado e reverte o
-        utilizador para USER; a conta não é apagada. A operação falha se houver registos
-        académicos associados.
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Perfil removido
-        '403':
-          description: Sem permissão de administrador
-        '401':
-          description: Token ausente ou inválido
-        '409':
-          description: Existem registos académicos associados ao coordenador
-        '404':
-          description: Coordenador não encontrado
-
-  /admin/users/{id_usuario}/role:
-    patch:
-      tags: [Administração]
-      summary: Alterar tipo ou estado de um utilizador
-      description: >
-        Requer autenticação e perfil ADMIN. O tipo COORDENADOR deve ser atribuído
-        através de POST /coordenadores para manter a relação consistente.
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: id_usuario
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                tipo:
-                  type: string
-                  enum: [ADMIN, USER]
-                estado:
-                  type: string
-                  enum: [ACTIVE, INACTIVE, SUSPENDED]
-      responses:
-        '200':
-          description: Utilizador atualizado
-        '403':
-          description: Sem permissão de administrador
-        '401':
-          description: Token ausente ou inválido
-        '409':
-          description: Remova primeiro o perfil de coordenador para alterar o tipo
-
-security:
-  - bearerAuth: []
+        '200': { description: Medida actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '422': { $ref: '#/components/responses/Violacao' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Pesquisa:
+      name: pesquisa
+      in: query
+      schema: { type: string }
+    Turma:
+      name: turma_id
+      in: query
+      description: Turma actual do aluno
+      schema: { type: integer, minimum: 1 }
+    Pagina:
+      name: pagina
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PorPagina:
+      name: por_pagina
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    SemSessao: { description: Token ausente ou inválido }
+    SemPermissao: { description: Esta operação exige um coordenador activo }
+    Inexistente: { description: Registo não encontrado }
+    Conflito: { description: Identificador duplicado, referência inválida ou associação protegida }
+    Violacao: { description: Dados inválidos ou aluno sem envolvimento na ocorrência }
+  schemas:
+    Utilizador:
+      type: object
+      properties:
+        id_usuario: { type: integer }
+        nome: { type: string, nullable: true }
+        username: { type: string, nullable: true }
+        email: { type: string, format: email }
+        tipo: { type: string, enum: [ADMIN, COORDENADOR] }
+        estado: { type: string, enum: [ACTIVE] }
+    DadosTurma:
+      type: object
+      required: [codigo, nome, ano_lectivo]
+      properties:
+        codigo: { type: string, maxLength: 40, example: 10A-2026 }
+        nome: { type: string }
+        ano_lectivo: { type: string }
+    Turma:
+      allOf:
+        - $ref: '#/components/schemas/DadosTurma'
+        - type: object
+          properties:
+            id: { type: integer }
+    DadosAluno:
+      type: object
+      required: [nome, numero_processo, turma_id]
+      properties:
+        nome: { type: string }
+        numero_processo: { type: string }
+        turma_id: { type: integer, minimum: 1 }
+    Aluno:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        numero_processo: { type: string }
+        turma_id: { type: integer }
+    DadosOcorrencia:
+      type: object
+      required: [titulo, ocorrida_em, local, descricao]
+      properties:
+        titulo: { type: string }
+        ocorrida_em: { type: string, format: date-time, example: '2026-12-07T09:00:00+01:00' }
+        local: { type: string }
+        descricao: { type: string }
+        alunos:
+          type: array
+          items:
+            type: object
+            required: [aluno_id]
+            properties:
+              aluno_id: { type: integer, minimum: 1 }
+              turma_id_na_ocorrencia:
+                type: integer
+                minimum: 1
+                description: Indicar se o aluno frequentava outra turma à data do facto.
+    Ocorrencia:
+      type: object
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        ocorrida_em: { type: string, format: date-time }
+        local: { type: string }
+        descricao: { type: string }
+        criada_por_id: { type: integer }
+        criada_em: { type: string, format: date-time }
+        envolvidos:
+          type: array
+          items: { $ref: '#/components/schemas/Envolvimento' }
+    Envolvimento:
+      type: object
+      properties:
+        id: { type: integer }
+        ocorrencia_id: { type: integer }
+        aluno_id: { type: integer }
+        turma_id_na_ocorrencia: { type: integer }
+        medidas:
+          type: array
+          items: { $ref: '#/components/schemas/Medida' }
+    DadosMedida:
+      type: object
+      required: [descricao, data_decisao]
+      properties:
+        descricao: { type: string }
+        data_decisao: { type: string, format: date }
+    Medida:
+      allOf:
+        - $ref: '#/components/schemas/DadosMedida'
+        - type: object
+          properties:
+            id: { type: integer }
+            ocorrencia_aluno_id: { type: integer }

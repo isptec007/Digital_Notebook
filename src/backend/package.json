@@ -72,7 +72,8 @@
     "luxon": "^3.7.2",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "swagger-ui-dist": "^5.36.0"
+    "swagger-ui-dist": "^5.36.0",
+    "yaml": "^2.9.1"
   },
   "hotHook": {
     "boundaries": [

@@ -1,39 +1,27 @@
-import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import { BaseModel, SnakeCaseNamingStrategy, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
-import Coordenador from '#models/coordenador'
-import Encarregado from '#models/encarregado'
-import Matricula from '#models/matricula'
-import Participacao from '#models/participacao'
-import Pessoa from '#models/pessoa'
+import OcorrenciaAluno from '#models/ocorrencia_aluno'
+import Turma from '#models/turma'
 
 export default class Aluno extends BaseModel {
   static table = 'alunos'
-  static primaryKey = 'idPessoa'
+  static namingStrategy = new SnakeCaseNamingStrategy()
 
   @column({ isPrimary: true })
-  declare idPessoa: number
+  declare id: number
+
+  @column()
+  declare nome: string
 
   @column()
   declare numeroProcesso: string
 
   @column()
-  declare idEncarregado: number
+  declare turmaId: number
 
-  @column()
-  declare idCoordenador: number
+  @belongsTo(() => Turma)
+  declare turma: BelongsTo<typeof Turma>
 
-  @belongsTo(() => Pessoa, { foreignKey: 'idPessoa' })
-  declare pessoa: BelongsTo<typeof Pessoa>
-
-  @belongsTo(() => Encarregado, { foreignKey: 'idEncarregado' })
-  declare encarregado: BelongsTo<typeof Encarregado>
-
-  @belongsTo(() => Coordenador, { foreignKey: 'idCoordenador' })
-  declare coordenador: BelongsTo<typeof Coordenador>
-
-  @hasMany(() => Matricula, { foreignKey: 'idAluno' })
-  declare matriculas: HasMany<typeof Matricula>
-
-  @hasMany(() => Participacao, { foreignKey: 'idPessoa' })
-  declare participacoes: HasMany<typeof Participacao>
+  @hasMany(() => OcorrenciaAluno)
+  declare envolvimentos: HasMany<typeof OcorrenciaAluno>
 }

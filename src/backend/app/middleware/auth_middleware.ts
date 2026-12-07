@@ -16,8 +16,8 @@ export default class AuthMiddleware {
     } = {}
   ) {
     await ctx.auth.authenticateUsing(options.guards)
-    if (ctx.auth.getUserOrFail().status !== 'ACTIVE') {
-      throw new Exception('A conta não está activa.', { status: 403 })
+    if (!ctx.auth.getUserOrFail().podeAcederAoMvp) {
+      throw new Exception('A conta está inactiva ou não tem acesso à Caderneta.', { status: 403 })
     }
     return next()
   }

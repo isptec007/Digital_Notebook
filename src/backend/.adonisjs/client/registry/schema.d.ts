@@ -8,17 +8,56 @@ import type { routes } from './index.ts'
 export type ParamValue = string | number | bigint | boolean
 
 export interface Registry {
-  'auth.login': {
-    methods: ["POST"]
-    pattern: '/api/v1/auth/login'
+  'docs.openapi': {
+    methods: ["GET","HEAD"]
+    pattern: '/openapi.json'
     types: {
       body: {}
       paramsTuple: []
       params: {}
       query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'docs.openapi_yaml': {
+    methods: ["GET","HEAD"]
+    pattern: '/openapi.yaml'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'docs.ui': {
+    methods: ["GET","HEAD"]
+    pattern: '/docs'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'auth.login': {
+    methods: ["POST"]
+    pattern: '/api/v1/auth/login'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').loginValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').loginValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['login']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'auth.logout': {
@@ -47,227 +86,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['me']>>>
     }
   }
-  'users.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/users'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>>
-    }
-  }
-  'users.me': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/users/me'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['me']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['me']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['me']>>>
-    }
-  }
-  'users.update_me': {
-    methods: ["PATCH"]
-    pattern: '/api/v1/users/me'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateMe']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateMe']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateMe']>>>
-    }
-  }
-  'users.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/users'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>>
-    }
-  }
-  'users.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/users/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>>
-    }
-  }
-  'users.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/users/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>>
-    }
-  }
-  'users.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/users/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>>
-    }
-  }
-  'pessoas.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/pessoas'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['index']>>>
-    }
-  }
-  'pessoas.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/pessoas'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['store']>>>
-    }
-  }
-  'pessoas.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/pessoas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['show']>>>
-    }
-  }
-  'pessoas.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/pessoas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['update']>>>
-    }
-  }
-  'pessoas.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/pessoas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/pessoas_controller').default['destroy']>>>
-    }
-  }
-  'alunos.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/alunos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>>
-    }
-  }
-  'alunos.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/alunos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>>
-    }
-  }
-  'alunos.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/alunos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
-    }
-  }
-  'alunos.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/alunos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>>
-    }
-  }
-  'alunos.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/alunos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['destroy']>>>
-    }
-  }
   'turmas.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/turmas'
@@ -285,52 +103,13 @@ export interface Registry {
     methods: ["POST"]
     pattern: '/api/v1/turmas'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').turmaValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').turmaValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['store']>>>
-    }
-  }
-  'turmas.index_turnos': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/turmas/:id_turma/turnos'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_turma: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['indexTurnos']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['indexTurnos']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['indexTurnos']>>>
-    }
-  }
-  'turmas.store_turno': {
-    methods: ["POST"]
-    pattern: '/api/v1/turmas/:id_turma/turnos'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_turma: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['storeTurno']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['storeTurno']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['storeTurno']>>>
-    }
-  }
-  'turmas.destroy_turno': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/turmas/:id_turma/turnos/:id_turno'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue, ParamValue]
-      params: { id_turma: ParamValue; id_turno: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroyTurno']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroyTurno']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroyTurno']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'turmas.show': {
@@ -347,354 +126,81 @@ export interface Registry {
     }
   }
   'turmas.update': {
-    methods: ["PUT"]
+    methods: ["PUT","PATCH"]
     pattern: '/api/v1/turmas/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').turmaValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').turmaValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'turmas.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/turmas/:id'
+  'alunos.historico': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/alunos/:id/historico'
     types: {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turmas_controller').default['destroy']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['historico']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['historico']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['historico']>>>
     }
   }
-  'funcionarios.index': {
+  'alunos.index': {
     methods: ["GET","HEAD"]
-    pattern: '/api/v1/funcionarios'
+    pattern: '/api/v1/alunos'
     types: {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['index']>>>
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/mvp').alunoFiltrosValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'funcionarios.store': {
+  'alunos.store': {
     methods: ["POST"]
-    pattern: '/api/v1/funcionarios'
+    pattern: '/api/v1/alunos'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').alunoValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['store']>>>
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').alunoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'funcionarios.show': {
+  'alunos.show': {
     methods: ["GET","HEAD"]
-    pattern: '/api/v1/funcionarios/:id'
+    pattern: '/api/v1/alunos/:id'
     types: {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['show']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['show']>>>
     }
   }
-  'funcionarios.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/funcionarios/:id'
+  'alunos.update': {
+    methods: ["PUT","PATCH"]
+    pattern: '/api/v1/alunos/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').alunoValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['update']>>>
-    }
-  }
-  'funcionarios.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/funcionarios/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/funcionarios_controller').default['destroy']>>>
-    }
-  }
-  'encarregados.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/encarregados'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['index']>>>
-    }
-  }
-  'encarregados.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/encarregados'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['store']>>>
-    }
-  }
-  'encarregados.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/encarregados/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['show']>>>
-    }
-  }
-  'encarregados.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/encarregados/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['update']>>>
-    }
-  }
-  'encarregados.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/encarregados/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/encarregados_controller').default['destroy']>>>
-    }
-  }
-  'cursos.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/cursos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['index']>>>
-    }
-  }
-  'cursos.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/cursos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['store']>>>
-    }
-  }
-  'cursos.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/cursos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['show']>>>
-    }
-  }
-  'cursos.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/cursos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['update']>>>
-    }
-  }
-  'cursos.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/cursos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/cursos_controller').default['destroy']>>>
-    }
-  }
-  'turnos.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/turnos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['index']>>>
-    }
-  }
-  'turnos.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/turnos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['store']>>>
-    }
-  }
-  'turnos.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/turnos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['show']>>>
-    }
-  }
-  'turnos.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/turnos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['update']>>>
-    }
-  }
-  'turnos.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/turnos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/turnos_controller').default['destroy']>>>
-    }
-  }
-  'matriculas.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/matriculas'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['index']>>>
-    }
-  }
-  'matriculas.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/matriculas'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['store']>>>
-    }
-  }
-  'matriculas.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/matriculas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['show']>>>
-    }
-  }
-  'matriculas.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/matriculas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['update']>>>
-    }
-  }
-  'matriculas.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/matriculas/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/matriculas_controller').default['destroy']>>>
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').alunoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/alunos_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'ocorrencias.index': {
@@ -704,23 +210,23 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/mvp').ocorrenciaFiltrosValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'ocorrencias.store': {
     methods: ["POST"]
     pattern: '/api/v1/ocorrencias'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').ocorrenciaValidator)>>
       paramsTuple: []
       params: {}
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').ocorrenciaValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'ocorrencias.show': {
@@ -737,224 +243,55 @@ export interface Registry {
     }
   }
   'ocorrencias.update': {
-    methods: ["PUT"]
+    methods: ["PUT","PATCH"]
     pattern: '/api/v1/ocorrencias/:id'
     types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').ocorrenciaValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').ocorrenciaValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'ocorrencias.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/ocorrencias/:id'
+  'medidas.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/ocorrencias/:id/medidas'
     types: {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ocorrencias_controller').default['destroy']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['index']>>>
     }
   }
-  'testemunhos.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/testemunhos'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['index']>>>
-    }
-  }
-  'testemunhos.store': {
+  'medidas.store': {
     methods: ["POST"]
-    pattern: '/api/v1/testemunhos'
+    pattern: '/api/v1/ocorrencias/:id/medidas'
     types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['store']>>>
-    }
-  }
-  'testemunhos.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/testemunhos/:id'
-    types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').medidaValidator)>>
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['show']>>>
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').medidaValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'testemunhos.update': {
+  'medidas.update': {
     methods: ["PUT"]
-    pattern: '/api/v1/testemunhos/:id'
+    pattern: '/api/v1/ocorrencias/:id/medidas/:medida_id'
     types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['update']>>>
-    }
-  }
-  'testemunhos.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/testemunhos/:id'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/testemunhos_controller').default['destroy']>>>
-    }
-  }
-  'participacoes.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/participacoes'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['index']>>>
-    }
-  }
-  'participacoes.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/participacoes'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['store']>>>
-    }
-  }
-  'participacoes.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/participacoes/:id_ocorrencia/:id_pessoa'
-    types: {
-      body: {}
+      body: ExtractBody<InferInput<(typeof import('#validators/mvp').edicaoMedidaValidator)>>
       paramsTuple: [ParamValue, ParamValue]
-      params: { id_ocorrencia: ParamValue; id_pessoa: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['show']>>>
-    }
-  }
-  'participacoes.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/participacoes/:id_ocorrencia/:id_pessoa'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue, ParamValue]
-      params: { id_ocorrencia: ParamValue; id_pessoa: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/participacoes_controller').default['destroy']>>>
-    }
-  }
-  'users.update_role': {
-    methods: ["PATCH"]
-    pattern: '/api/v1/admin/users/:id_usuario/role'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_usuario: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateRole']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateRole']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['updateRole']>>>
-    }
-  }
-  'coordenadores.index': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/coordenadores'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['index']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['index']>>>
-    }
-  }
-  'coordenadores.store': {
-    methods: ["POST"]
-    pattern: '/api/v1/coordenadores'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['store']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['store']>>>
-    }
-  }
-  'coordenadores.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/api/v1/coordenadores/:id_usuario'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_usuario: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['show']>>>
-    }
-  }
-  'coordenadores.update': {
-    methods: ["PUT"]
-    pattern: '/api/v1/coordenadores/:id_usuario'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_usuario: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['update']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['update']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['update']>>>
-    }
-  }
-  'coordenadores.destroy': {
-    methods: ["DELETE"]
-    pattern: '/api/v1/coordenadores/:id_usuario'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { id_usuario: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['destroy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['destroy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coordenadores_controller').default['destroy']>>>
+      params: { id: ParamValue; medida_id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/mvp').edicaoMedidaValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/medidas_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }

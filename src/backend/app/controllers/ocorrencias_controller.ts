@@ -1,74 +1,89 @@
+import { Exception } from '@adonisjs/core/exceptions'
 import type { HttpContext } from '@adonisjs/core/http'
+import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import Ocorrencia from '#models/ocorrencia'
-import { routeId, toApiRecord, validateBody } from '#services/api'
+import { sincronizarEnvolvidos } from '#services/ocorrencia_alunos'
+import { ocorrenciaFiltrosValidator, ocorrenciaValidator } from '#validators/mvp'
 
-type OcorrenciaInput = {
-  data: string
-  hora: string
-  local: string
-  tipo: string
-  gravidade: string
-  descricao: string
-  estado: string
-  id_coordenador: number
+/** Converte a data e hora do facto num instante válido com fuso definido. */
+function dataDoFacto(value: string) {
+  const data = DateTime.fromISO(value, { setZone: true })
+  if (!data.isValid)
+    throw new Exception('A data e hora da ocorrência são inválidas.', { status: 422 })
+  return data.toUTC()
 }
 
-const ocorrenciaRules = {
-  data: 'date',
-  hora: 'time',
-  local: 'string',
-  tipo: 'string',
-  gravidade: 'string',
-  descricao: 'string',
-  estado: 'string',
-  id_coordenador: 'integer',
-} as const
-
 export default class OcorrenciasController {
-  async index({ response }: HttpContext) {
-    const ocorrencias = await Ocorrencia.all()
-    return response.ok(ocorrencias.map(toApiRecord))
+  /** Lista ocorrências por título, data local e turma à data do facto. */
+  async index({ request }: HttpContext) {
+    const {
+      pesquisa,
+      data,
+      turma_id: turmaId,
+      pagina = 1,
+      por_pagina: porPagina = 20,
+    } = await ocorrenciaFiltrosValidator.validate(request.qs())
+    const query = Ocorrencia.query().orderBy('ocorrida_em', 'desc').orderBy('id', 'desc')
+    if (pesquisa) query.whereILike('titulo', `%${pesquisa}%`)
+    if (data) {
+      const inicio = data.setZone('Africa/Luanda', { keepLocalTime: true }).startOf('day')
+      query.where('ocorrida_em', '>=', inicio.toJSDate())
+      query.where('ocorrida_em', '<', inicio.plus({ days: 1 }).toJSDate())
+    }
+    if (turmaId !== undefined) {
+      query.whereHas('envolvidos', (envolvidos) =>
+        envolvidos.where('turma_id_na_ocorrencia', turmaId)
+      )
+    }
+    return query.paginate(pagina, porPagina)
   }
 
-  async store({ request, response }: HttpContext) {
-    const input = validateBody<OcorrenciaInput>(request, ocorrenciaRules)
-    const ocorrencia = await Ocorrencia.create({
-      data: DateTime.fromISO(input.data),
-      hora: input.hora,
-      local: input.local,
-      tipo: input.tipo,
-      gravidade: input.gravidade,
-      descricao: input.descricao,
-      estado: input.estado,
-      idCoordenador: input.id_coordenador,
+  /** Regista a ocorrência e os envolvidos na mesma transacção. */
+  async store({ auth, request, response }: HttpContext) {
+    const {
+      alunos = [],
+      ocorrida_em: dataInformada,
+      ...dados
+    } = await request.validateUsing(ocorrenciaValidator)
+    const ocorridaEm = dataDoFacto(dataInformada)
+    const criadaPorId = auth.getUserOrFail().id
+    const ocorrencia = await db.transaction(async (trx) => {
+      const registo = await Ocorrencia.create(
+        { ...dados, ocorridaEm, criadaPorId },
+        { client: trx }
+      )
+      await sincronizarEnvolvidos(registo.id, alunos, trx)
+      return registo
     })
-    return response.created(toApiRecord(ocorrencia))
+    return response.created(ocorrencia)
   }
 
-  async show({ request, response }: HttpContext) {
-    const ocorrencia = await Ocorrencia.findOrFail(routeId(request.param('id')))
-    return response.ok(toApiRecord(ocorrencia))
+  /** Mostra a ocorrência, os alunos envolvidos e as medidas de cada um. */
+  async show({ params }: HttpContext) {
+    return Ocorrencia.query()
+      .where('id', params.id)
+      .preload('envolvidos', (envolvidos) =>
+        envolvidos.orderBy('id').preload('aluno').preload('turmaNaOcorrencia').preload('medidas')
+      )
+      .firstOrFail()
   }
 
-  async update({ request, response }: HttpContext) {
-    const ocorrencia = await Ocorrencia.findOrFail(routeId(request.param('id')))
-    const input = validateBody<OcorrenciaInput>(request, ocorrenciaRules)
-    ocorrencia.data = DateTime.fromISO(input.data)
-    ocorrencia.hora = input.hora
-    ocorrencia.local = input.local
-    ocorrencia.tipo = input.tipo
-    ocorrencia.gravidade = input.gravidade
-    ocorrencia.descricao = input.descricao
-    ocorrencia.estado = input.estado
-    ocorrencia.idCoordenador = input.id_coordenador
-    await ocorrencia.save()
-    return response.ok(toApiRecord(ocorrencia))
-  }
-
-  async destroy({ request, response }: HttpContext) {
-    const ocorrencia = await Ocorrencia.findOrFail(routeId(request.param('id')))
-    await ocorrencia.delete()
-    return response.status(204).send(null)
+  /** Actualiza a ocorrência sem alterar a autoria e sincroniza os envolvidos quando indicados. */
+  async update({ params, request }: HttpContext) {
+    const {
+      alunos,
+      ocorrida_em: dataInformada,
+      ...dados
+    } = await request.validateUsing(ocorrenciaValidator)
+    const ocorridaEm = dataDoFacto(dataInformada)
+    return db.transaction(async (trx) => {
+      const ocorrencia = await Ocorrencia.query({ client: trx })
+        .where('id', params.id)
+        .forUpdate()
+        .firstOrFail()
+      if (alunos !== undefined) await sincronizarEnvolvidos(ocorrencia.id, alunos, trx)
+      return ocorrencia.merge({ ...dados, ocorridaEm }).save()
+    })
   }
 }

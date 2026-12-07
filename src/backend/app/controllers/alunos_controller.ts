@@ -1,57 +1,70 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import { routeId, toApiRecord, validateBody } from '#services/api'
 import Aluno from '#models/aluno'
-
-type AlunoInput = {
-  id_pessoa: number
-  numero_processo: string
-  id_encarregado: number
-  id_coordenador: number
-}
-
-const alunoRules = {
-  id_pessoa: 'integer',
-  numero_processo: 'string',
-  id_encarregado: 'integer',
-  id_coordenador: 'integer',
-} as const
+import { alunoFiltrosValidator, alunoValidator } from '#validators/mvp'
 
 export default class AlunosController {
-  async index({ response }: HttpContext) {
-    const alunos = await Aluno.all()
-    return response.ok(alunos.map(toApiRecord))
+  /** Pesquisa alunos por nome, processo e turma actual. */
+  async index({ request }: HttpContext) {
+    const {
+      pesquisa,
+      turma_id: turmaId,
+      pagina = 1,
+      por_pagina: porPagina = 20,
+    } = await alunoFiltrosValidator.validate(request.qs())
+    const query = Aluno.query().preload('turma').orderBy('nome').orderBy('id')
+    if (pesquisa) {
+      query.where((search) =>
+        search.whereILike('nome', `%${pesquisa}%`).orWhereILike('numero_processo', `%${pesquisa}%`)
+      )
+    }
+    if (turmaId !== undefined) query.where('turma_id', turmaId)
+    return query.paginate(pagina, porPagina)
   }
 
+  /** Regista um aluno na turma indicada. */
   async store({ request, response }: HttpContext) {
-    const input = validateBody<AlunoInput>(request, alunoRules)
-    const aluno = await Aluno.create({
-      idPessoa: input.id_pessoa,
-      numeroProcesso: input.numero_processo,
-      idEncarregado: input.id_encarregado,
-      idCoordenador: input.id_coordenador,
-    })
-    return response.created(toApiRecord(aluno))
+    const {
+      nome,
+      numero_processo: numeroProcesso,
+      turma_id: turmaId,
+    } = await request.validateUsing(alunoValidator)
+    const aluno = await Aluno.create({ nome, numeroProcesso, turmaId })
+    return response.created(aluno)
   }
 
-  async show({ request, response }: HttpContext) {
-    const aluno = await Aluno.findOrFail(routeId(request.param('id')))
-    return response.ok(toApiRecord(aluno))
+  /** Mostra a ficha do aluno e a sua turma actual. */
+  async show({ params }: HttpContext) {
+    const aluno = await Aluno.findOrFail(params.id)
+    return aluno.load('turma')
   }
 
-  async update({ request, response }: HttpContext) {
-    const aluno = await Aluno.findOrFail(routeId(request.param('id')))
-    const input = validateBody<AlunoInput>(request, alunoRules)
-    aluno.idPessoa = input.id_pessoa
-    aluno.numeroProcesso = input.numero_processo
-    aluno.idEncarregado = input.id_encarregado
-    aluno.idCoordenador = input.id_coordenador
-    await aluno.save()
-    return response.ok(toApiRecord(aluno))
+  /** Actualiza a ficha e permite transferir o aluno para outra turma. */
+  async update({ params, request }: HttpContext) {
+    const {
+      nome,
+      numero_processo: numeroProcesso,
+      turma_id: turmaId,
+    } = await request.validateUsing(alunoValidator)
+    const aluno = await Aluno.findOrFail(params.id)
+    return aluno.merge({ nome, numeroProcesso, turmaId }).save()
   }
 
-  async destroy({ request, response }: HttpContext) {
-    const aluno = await Aluno.findOrFail(routeId(request.param('id')))
-    await aluno.delete()
-    return response.status(204).send(null)
+  /** Reúne as ocorrências e medidas do aluno, da mais recente para a mais antiga. */
+  async historico({ params }: HttpContext) {
+    const aluno = await Aluno.findOrFail(params.id)
+    await aluno.load('turma')
+    const envolvimentos = await aluno
+      .related('envolvimentos')
+      .query()
+      .join('ocorrencias', 'ocorrencias.id', 'ocorrencia_aluno.ocorrencia_id')
+      .select('ocorrencia_aluno.*')
+      .orderBy('ocorrencias.ocorrida_em', 'desc')
+      .orderBy('ocorrencias.id', 'desc')
+      .preload('ocorrencia')
+      .preload('turmaNaOcorrencia')
+      .preload('medidas', (medidas) =>
+        medidas.orderBy('data_decisao', 'desc').orderBy('id', 'desc')
+      )
+    return { aluno, envolvimentos }
   }
 }

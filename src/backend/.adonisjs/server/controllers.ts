@@ -6,16 +6,7 @@
 export const controllers = {
   Alunos: () => import('#controllers/alunos_controller'),
   Auth: () => import('#controllers/auth_controller'),
-  Coordenadores: () => import('#controllers/coordenadores_controller'),
-  Cursos: () => import('#controllers/cursos_controller'),
-  Encarregados: () => import('#controllers/encarregados_controller'),
-  Funcionarios: () => import('#controllers/funcionarios_controller'),
-  Matriculas: () => import('#controllers/matriculas_controller'),
+  Medidas: () => import('#controllers/medidas_controller'),
   Ocorrencias: () => import('#controllers/ocorrencias_controller'),
-  Participacoes: () => import('#controllers/participacoes_controller'),
-  Pessoas: () => import('#controllers/pessoas_controller'),
-  Testemunhos: () => import('#controllers/testemunhos_controller'),
   Turmas: () => import('#controllers/turmas_controller'),
-  Turnos: () => import('#controllers/turnos_controller'),
-  Users: () => import('#controllers/users_controller'),
 }

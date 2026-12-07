@@ -63,6 +63,8 @@ Para trabalhar apenas no backend, usa `docker compose up --build --wait backend`
 
 O Compose espera pelo PostgreSQL e o backend aplica as migrações antes de iniciar o servidor. `docker compose down` pára os serviços e mantém os dados no volume `postgres_data`.
 
+O MVP tem uma migração por tabela. Quem ainda usa uma base local descartável com o histórico anterior pode recriá-la para adoptar as novas migrações. [Migrações e volume local](docs/backend-mvp.md#migrações-e-volume-local)
+
 Se uma porta local estiver ocupada, ajusta `BACKEND_PORT`, `FRONTEND_PORT` ou `POSTGRES_PORT` no `.env` da raiz e volta a subir os serviços com `--build`. Se já tiveres um volume PostgreSQL deste projecto, indica no `.env` o utilizador, a base e a palavra-passe usados na sua criação.
 
 ```bash
@@ -96,7 +98,7 @@ Se alteraste as credenciais ou a porta publicada do PostgreSQL no `.env` da raiz
 
 ### Rotas e documentação
 
-Regista as futuras rotas do MVP em `src/backend/start/routes.ts` sob `/api/v1`. Mantém o contrato correspondente em `src/backend/config/openapi.ts`, com caminhos relativos a esse prefixo. A especificação inicial tem `paths` vazio. O Swagger UI e os seus ficheiros são servidos pelo próprio backend. Usa `SWAGGER_ENABLED=false` para desactivar as rotas de documentação.
+As rotas do MVP estão em `src/backend/start/routes.ts`, sob `/api/v1`. O ficheiro `src/backend/openapi.yaml` é a fonte do contrato servido em YAML e JSON. Usa `SWAGGER_ENABLED=false` para desactivar as rotas de documentação. [Implementação do backend do MVP](docs/backend-mvp.md)
 
 O estágio `production` do Dockerfile do backend gera a imagem compilada com `docker build -t digital-notebook-backend ./src/backend`. Nesse ambiente, indica `HOST=0.0.0.0` e os restantes valores de execução com base em `src/backend/.env.example`. Aplica as migrações no ambiente de destino com `node ace migration:run --force` antes de iniciar o servidor. O Swagger fica desactivado por omissão quando `NODE_ENV=production`.
 
@@ -108,16 +110,7 @@ O manual será actualizado à medida que os módulos do MVP forem disponibilizad
 
 ## Relatório de testes
 
-Os testes iniciais cobrem a interface Swagger UI, os ficheiros locais, o documento OpenAPI e a ausência da rota de cadastro do starter kit. Executa estes comandos na raiz com o ambiente Docker configurado.
-
-```bash
-docker compose run --rm --no-deps -e SWAGGER_ENABLED=true backend npm test
-docker compose run --rm --no-deps backend npm run lint
-docker compose run --rm --no-deps backend npm run typecheck
-docker compose run --rm --no-deps backend npm run build
-```
-
-Na verificação inicial, passaram os dois testes funcionais, o lint, a verificação de tipos e a compilação. O Compose iniciou os três serviços com sucesso. O Swagger abriu no Chromium e o histórico das migrações foi preservado após reiniciar o PostgreSQL.
+Os testes cobrem o contrato OpenAPI, a autenticação e o fluxo de turmas, alunos, ocorrências, medidas e histórico. As instruções incluem a criação de uma base PostgreSQL de teste. [Executar as verificações](docs/backend-mvp.md#verificação)
 
 Todos os dados pessoais utilizados nos testes e demonstrações devem ser fictícios.
 
@@ -131,14 +124,13 @@ O desenvolvimento segue Scrum e Kanban, com cinco Sprints de quatro dias reais. 
 - GitHub Projects: [\[Adicionar URL do quadro\]](https://github.com/orgs/isptec007/projects/3)
 - Repositório: [\[Adicionar URL do repositório\]](https://github.com/isptec007/Digital_Notebook)
 
-## Modelagem da Base de dados
+## Modelação da base de dados
 
-o projecto utiliza uma base de dados relacional 
-
-o modelo logico encontra se disponivel em:
-
-[Visualizar Modelo Logico](docs/modelagem/modelo-logico%20(2).jpg)
-[Visualizar Modelo Logico](docs/modelagem/modelo-conceitual.jpg)
+- [Modelo conceptual revisto](docs/modelagem/modelo-conceitual-revisto.svg)
+- [Modelo lógico revisto do MVP](docs/modelagem/modelo-logico-mvp.svg)
+- [Implementação do backend do MVP](docs/backend-mvp.md)
+- [Esboço conceptual original](docs/modelagem/modelo-conceitual.jpg)
+- [Modelo lógico anterior](docs/modelagem/modelo-logico%20%282%29.jpg)
 
 ## Equipa
 

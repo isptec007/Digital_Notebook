@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1208" height="856" viewBox="0 0 1208 856"
+     role="img" aria-labelledby="titulo descricao" xml:lang="pt">
+  <title id="titulo">Modelo lógico do MVP</title>
+  <desc id="descricao">O coordenador regista ocorrências e pode registar e editar turmas e alunos.
+    Cada aluno tem uma turma actual.
+    Ocorrência Aluno associa os alunos envolvidos a uma ocorrência e guarda a turma de cada aluno
+    à data do facto. Cada medida referencia uma dessas associações.</desc>
+
+  <style>
+    text { fill: #16263c; font: 16px system-ui, sans-serif; }
+    .title { font-size: 32px; font-weight: 700; }
+    .subtitle, .legend { fill: #405268; font-size: 15px; }
+    .card { fill: #fff; stroke: #9aacbb; stroke-width: 1.5; }
+    .identity { fill: #d9e8fa; }
+    .school { fill: #d8eee7; }
+    .incident { fill: #fae5d9; }
+    .entity { font-weight: 700; letter-spacing: .3px; }
+    .field { font-family: ui-monospace, monospace; font-size: 16px; }
+    .constraint { font-size: 14px; }
+    .key, .cardinality { fill: #293f59; font-size: 14px; font-weight: 700; }
+    .relationship { fill: #405268; font-size: 14px; }
+    .edge { fill: none; stroke: #637c94; stroke-width: 2; stroke-linejoin: round; }
+    .permission-note { fill: #edf4ff; stroke: #7b9ac4; stroke-width: 1.5; }
+    .permission-title { fill: #264f88; font-weight: 700; }
+  </style>
+
+  <rect width="1208" height="856" fill="#f6f8fb"/>
+  <text class="title" x="52" y="51">Modelo lógico do MVP</text>
+  <text class="subtitle" x="52" y="76">Caderneta Digital do Coordenador de Turno</text>
+
+  <g aria-label="Permissões do coordenador">
+    <rect class="permission-note" x="872" y="105" width="284" height="96" rx="12"/>
+    <text class="permission-title" x="888" y="132">Permissões do coordenador</text>
+    <text class="subtitle" x="888" y="156">Regista e edita turmas e alunos.</text>
+    <text class="relationship" x="888" y="180">RF04 a RF06 · Matriz de permissões</text>
+  </g>
+
+  <g aria-label="Relações e cardinalidades">
+    <path class="edge" d="M336 192H462"/>
+    <text class="relationship" x="399" y="180" text-anchor="middle">regista</text>
+    <text class="cardinality" x="349" y="214">1</text>
+    <text class="cardinality" x="449" y="214" text-anchor="end">0..N</text>
+
+    <path class="edge" d="M604 305V386"/>
+    <text class="cardinality" x="617" y="326">1</text>
+    <text class="relationship" x="617" y="351">tem alunos envolvidos</text>
+    <text class="cardinality" x="617" y="377">0..N</text>
+
+    <path class="edge" d="M746 446H872"/>
+    <text class="relationship" x="809" y="434" text-anchor="middle">recebe</text>
+    <text class="cardinality" x="759" y="468">1</text>
+    <text class="cardinality" x="859" y="468" text-anchor="end">0..N</text>
+
+    <path class="edge" d="M604 549V650"/>
+    <text class="cardinality" x="617" y="571">0..N</text>
+    <text class="relationship" x="617" y="604">participa</text>
+    <text class="cardinality" x="617" y="640">1</text>
+
+    <path class="edge" d="M194 650V477H462"/>
+    <text class="relationship" x="323" y="465" text-anchor="middle">turma à data do facto</text>
+    <text class="cardinality" x="208" y="638">1</text>
+    <text class="cardinality" x="449" y="499" text-anchor="end">0..N</text>
+
+    <path class="edge" d="M336 713H462"/>
+    <text class="relationship" x="399" y="701" text-anchor="middle">turma actual</text>
+    <text class="cardinality" x="349" y="735">1</text>
+    <text class="cardinality" x="449" y="735" text-anchor="end">0..N</text>
+  </g>
+
+  <g aria-label="Utilizador">
+    <rect class="card" x="52" y="105" width="284" height="180" rx="12"/>
+    <rect class="identity" x="53" y="106" width="282" height="37" rx="10"/>
+    <text class="entity" x="68" y="131">USUARIO</text>
+    <text class="field" x="68" y="165">id</text>
+    <text class="key" x="320" y="165" text-anchor="end">PK</text>
+    <text class="field" x="68" y="186">nome</text>
+    <text class="field" x="68" y="207">email</text>
+    <text class="key" x="320" y="207" text-anchor="end">UQ</text>
+    <text class="field" x="68" y="228">senha_hash</text>
+    <text class="field" x="68" y="249">tipo</text>
+    <text class="field" x="68" y="270">estado</text>
+  </g>
+
+  <g aria-label="Ocorrência">
+    <rect class="card" x="462" y="105" width="284" height="200" rx="12"/>
+    <rect class="incident" x="463" y="106" width="282" height="37" rx="10"/>
+    <text class="entity" x="478" y="131">OCORRENCIA</text>
+    <text class="field" x="478" y="165">id</text>
+    <text class="key" x="730" y="165" text-anchor="end">PK</text>
+    <text class="field" x="478" y="186">titulo</text>
+    <text class="field" x="478" y="207">ocorrida_em</text>
+    <text class="field" x="478" y="228">local</text>
+    <text class="field" x="478" y="249">descricao</text>
+    <text class="field" x="478" y="270">criada_por_id</text>
+    <text class="key" x="730" y="270" text-anchor="end">FK</text>
+    <text class="field" x="478" y="291">criada_em</text>
+  </g>
+
+  <g aria-label="Associação entre ocorrência e aluno">
+    <rect class="card" x="462" y="386" width="284" height="163" rx="12"/>
+    <rect class="incident" x="463" y="387" width="282" height="37" rx="10"/>
+    <text class="entity" x="478" y="412">OCORRENCIA_ALUNO</text>
+    <text class="field" x="478" y="446">id</text>
+    <text class="key" x="730" y="446" text-anchor="end">PK</text>
+    <text class="field" x="478" y="467">ocorrencia_id</text>
+    <text class="key" x="730" y="467" text-anchor="end">FK</text>
+    <text class="field" x="478" y="488">aluno_id</text>
+    <text class="key" x="730" y="488" text-anchor="end">FK</text>
+    <text class="field" x="478" y="509">turma_id_na_ocorrencia</text>
+    <text class="key" x="730" y="509" text-anchor="end">FK</text>
+    <text class="field constraint" x="478" y="533">UQ (ocorrencia_id, aluno_id)</text>
+  </g>
+
+  <g aria-label="Medida">
+    <rect class="card" x="872" y="386" width="284" height="139" rx="12"/>
+    <rect class="incident" x="873" y="387" width="282" height="37" rx="10"/>
+    <text class="entity" x="888" y="412">MEDIDA</text>
+    <text class="field" x="888" y="446">id</text>
+    <text class="key" x="1140" y="446" text-anchor="end">PK</text>
+    <text class="field" x="888" y="467">ocorrencia_aluno_id</text>
+    <text class="key" x="1140" y="467" text-anchor="end">FK</text>
+    <text class="field" x="888" y="488">descricao</text>
+    <text class="field" x="888" y="509">data_decisao</text>
+  </g>
+
+  <g aria-label="Turma">
+    <rect class="card" x="52" y="650" width="284" height="139" rx="12"/>
+    <rect class="school" x="53" y="651" width="282" height="37" rx="10"/>
+    <text class="entity" x="68" y="676">TURMA</text>
+    <text class="field" x="68" y="710">id</text>
+    <text class="key" x="320" y="710" text-anchor="end">PK</text>
+    <text class="field" x="68" y="731">codigo</text>
+    <text class="key" x="320" y="731" text-anchor="end">UQ</text>
+    <text class="field" x="68" y="752">nome</text>
+    <text class="field" x="68" y="773">ano_lectivo</text>
+  </g>
+
+  <g aria-label="Aluno">
+    <rect class="card" x="462" y="650" width="284" height="139" rx="12"/>
+    <rect class="school" x="463" y="651" width="282" height="37" rx="10"/>
+    <text class="entity" x="478" y="676">ALUNO</text>
+    <text class="field" x="478" y="710">id</text>
+    <text class="key" x="730" y="710" text-anchor="end">PK</text>
+    <text class="field" x="478" y="731">nome</text>
+    <text class="field" x="478" y="752">numero_processo</text>
+    <text class="key" x="730" y="752" text-anchor="end">UQ</text>
+    <text class="field" x="478" y="773">turma_id</text>
+    <text class="key" x="730" y="773" text-anchor="end">FK</text>
+  </g>
+
+  <text class="legend" x="52" y="830">PK · chave primária    |    FK · chave estrangeira    |    UQ · unicidade    |    1 · exactamente um    |    0..N · zero ou vários</text>
+</svg>
