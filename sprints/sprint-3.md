@@ -7,76 +7,91 @@
 ## Sprint Planning — `02/12/2026`
 
 ### Objetivo da Sprint
+
 > Implementar o registo de ocorrências na caderneta
 
 ### Issues Selecionadas
-* T05 — Criar o protótipo da interface
-* T06 - Implementar autenticação de utilizadores
-* T07 — Implementar controlo de acesso por perfil
-* T08 — Criar a estrutura de navegação do sistema
-* T09 — Implementar gestão de turmas
-* T10 — Implementar cadastro de alunos
-* T11 — Implementar consulta e edição de alunos
-* T12 — Implementar registo de ocorrências
-* T13 — Associar vários alunos a uma ocorrência
-* T14 — Implementar consulta e edição de ocorrências
+
+- T05 — Criar o protótipo da interface
+- T06 - Implementar autenticação de utilizadores
+- T07 — Implementar controlo de acesso por perfil
+- T08 — Criar a estrutura de navegação do sistema
+- T09 — Implementar gestão de turmas
+- T10 — Implementar cadastro de alunos
+- T11 — Implementar consulta e edição de alunos
+- T12 — Implementar registo de ocorrências
+- T13 — Associar vários alunos a uma ocorrência
+- T14 — Implementar consulta e edição de ocorrências
 
 ### Decisões do Grupo
-* 
+
+- Priorizar a criação dos protótipos das interfaces e a estrutura de navegação do sistema.
+- Dar continuidade à implementação das funcionalidades previstas no planeamento da sprint.
 
 ## Daily Scrum
 
 ### Dia1
 
-| Membro | Ontem | Hoje | Impedimentos |
-| :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** |  nenhuma | Coordenadar o sprint planing  |  nenhum |
+| **Membro**     | **Ontem**     | **Hoje**                     | **Impedimentos** |
+| -------------- | ------------- | ---------------------------- | ---------------- |
+| **Arquimedes** | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
+| **Delfina**    | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
+| **Evandro**    | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
+| **Gustavo**    | nenhuma       | Coordenadar o sprint planing | nenhum           |
 
 ### Dia2
 
-| Membro | Ontem | Hoje | Impedimentos |
-| :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** |  Coordenadar o sprint planing |  Prototipar a tela de login e navegação entre as paginas |  *[Preencher]* |
+| **Membro**     | **Ontem**                    | **Hoje**                                                | **Impedimentos** |
+| -------------- | ---------------------------- | ------------------------------------------------------- | ---------------- |
+| **Arquimedes** | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
+| **Delfina**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
+| **Evandro**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
+| **Gustavo**    | Coordenadar o sprint planing | Prototipar a tela de login e navegação entre as paginas | *[Preencher]*    |
 
 ### Dia3
 
-| Membro | Ontem | Hoje | Impedimentos |
-| :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** | Prototipar a tela de login e navegação entre paginas| Prototipar as telas restantes da caderneta do coordenador do curso | nenhuma |
+| **Membro**     | **Ontem**                                            | **Hoje**                                                           | **Impedimentos** |
+| -------------- | ---------------------------------------------------- | ------------------------------------------------------------------ | ---------------- |
+| **Arquimedes** | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
+| **Delfina**    | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
+| **Evandro**    | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
+| **Gustavo**    | Prototipar a tela de login e navegação entre paginas | Prototipar as telas restantes da caderneta do coordenador do curso | nenhuma          |
 
 ### Dia4
 
-| Membro | Ontem | Hoje | Impedimentos |
-| :--- | :--- | :--- | :--- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]*|
-| **Gustavo** |  Prototipar as telas restantes da caderneta do coordenador de turma| Desenhar o diagrama de casos de uso da caderneta digital do coordenador de turma |  *[Preencher]* |
-
+| **Membro**     | **Ontem**                                                          | **Hoje**                                                                         | **Impedimentos** |
+| -------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------- |
+| **Arquimedes** | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
+| **Delfina**    | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
+| **Evandro**    | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
+| **Gustavo**    | Prototipar as telas restantes da caderneta do coordenador de turma | Desenhar o diagrama de casos de uso da caderneta digital do coordenador de turma | *[Preencher]*    |
 
 ## Sprint Review
 
 ### Status da Meta
-* **Resultado:** 
-* **Contexto:** 
+
+- **Resultado:** Meta parcialmente alcançada.
+- **Contexto:** A equipa conseguiu avançar até à criação da estrutura de navegação do sistema. As restantes funcionalidades previstas no planeamento não foram implementadas durante esta sprint.
 
 ### O que foi entregue (Incremento Técnico)
-* **[Preencher]:** 
+
+- **Estrutura de navegação:** Criação da estrutura de navegação do sistema, estabelecendo a organização inicial das páginas da caderneta digital do coordenador de turma.
 
 ## Sprint Retrospective
 
 ### O que funcionou bem
 
+- Foi possível estabelecer a estrutura inicial de navegação do sistema.
+- O grupo realizou o planeamento da sprint e definiu as funcionalidades a desenvolver.
+
 ### O que precisa melhorar
-* ** *[Preencher]***
+
+- Melhorar a gestão do tempo durante a execução da sprint.
+- Acompanhar regularmente o progresso das issues seleccionadas.
+- Garantir maior alinhamento entre o planeamento e a execução das tarefas.
+
 ### Plano de Execução para a Próxima Sprint
-* **[Preencher]** Definir responsáveis específicos antes de iniciar o desenvolvimento.
+
+- Retomar as issues que não foram concluídas na Sprint 3.
+- Definir responsáveis específicos antes de iniciar o desenvolvimento.
+- Estabelecer prioridades de execução e acompanhar o progresso das tarefas durante a sprint.
