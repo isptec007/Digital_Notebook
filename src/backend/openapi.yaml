@@ -96,6 +96,10 @@ paths:
       summary: Listar e pesquisar alunos
       parameters:
         - $ref: '#/components/parameters/Pesquisa'
+        - name: numero_processo
+          in: query
+          description: Número de processo exacto do aluno
+          schema: { type: string, minLength: 1, maxLength: 255, example: 'P-001' }
         - $ref: '#/components/parameters/Turma'
         - $ref: '#/components/parameters/Pagina'
         - $ref: '#/components/parameters/PorPagina'
@@ -120,7 +124,11 @@ paths:
     get:
       summary: Consultar um aluno
       responses:
-        '200': { description: Ficha do aluno e turma actual }
+        '200':
+          description: Ficha do aluno e turma actual
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Aluno' }
         '404': { $ref: '#/components/responses/Inexistente' }
     put: &editarAluno
       summary: Editar aluno ou transferi-lo para outra turma
@@ -321,6 +329,7 @@ components:
         nome: { type: string }
         numero_processo: { type: string }
         turma_id: { type: integer }
+        turma: { $ref: '#/components/schemas/Turma' }
     DadosOcorrencia:
       type: object
       required: [titulo, ocorrida_em, local, descricao]

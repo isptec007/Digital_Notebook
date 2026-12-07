@@ -7,6 +7,7 @@ export default class AlunosController {
   async index({ request }: HttpContext) {
     const {
       pesquisa,
+      numero_processo: numeroProcesso,
       turma_id: turmaId,
       pagina = 1,
       por_pagina: porPagina = 20,
@@ -17,6 +18,7 @@ export default class AlunosController {
         search.whereILike('nome', `%${pesquisa}%`).orWhereILike('numero_processo', `%${pesquisa}%`)
       )
     }
+    if (numeroProcesso !== undefined) query.where('numero_processo', numeroProcesso)
     if (turmaId !== undefined) query.where('turma_id', turmaId)
     return query.paginate(pagina, porPagina)
   }
@@ -34,8 +36,7 @@ export default class AlunosController {
 
   /** Mostra a ficha do aluno e a sua turma actual. */
   async show({ params }: HttpContext) {
-    const aluno = await Aluno.findOrFail(params.id)
-    return aluno.load('turma')
+    return Aluno.query().where('id', params.id).preload('turma').firstOrFail()
   }
 
   /** Actualiza a ficha e permite transferir o aluno para outra turma. */

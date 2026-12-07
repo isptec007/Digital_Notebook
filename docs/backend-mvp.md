@@ -23,6 +23,8 @@ O coordenador pode registar uma ocorrência com zero ou vários alunos. Ao edita
 
 O filtro de ocorrências usa a turma à data do facto. Ao associar um aluno, o sistema usa a turma actual por omissão. Para um facto anterior a uma transferência, indica `turma_id_na_ocorrencia` com a turma conhecida nessa data. A pesquisa de alunos usa a turma actual.
 
+`GET /api/v1/alunos/{id}` devolve a ficha e a turma actual. Usa `GET /api/v1/alunos?numero_processo=P-001` para procurar o número de processo exacto, ou `?pesquisa=P-00` para uma pesquisa parcial por nome ou número de processo.
+
 ## Migrações e volume local
 
 O esquema do MVP tem sete migrações, uma por tabela, pela ordem das dependências.

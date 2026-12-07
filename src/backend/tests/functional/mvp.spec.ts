@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
+import Aluno from '#models/aluno'
+import Turma from '#models/turma'
 import User from '#models/user'
 
 const password = 'palavra-passe-de-teste'
@@ -52,6 +54,44 @@ test.group('Fluxo do MVP em PostgreSQL', (group) => {
     logout.assertStatus(200)
     const revogado = await client.get('/api/v1/auth/me').bearerToken(token)
     revogado.assertStatus(401)
+  })
+
+  test('devolve a ficha por ID e filtra pelo número de processo exacto', async ({
+    client,
+    assert,
+  }) => {
+    const token = await criarToken(await criarUtilizador('COORDENADOR'))
+    const turma = await Turma.create({ codigo: '10A-2026', nome: '10A', anoLectivo: '2026' })
+    const aluno = await Aluno.create({
+      nome: 'Aluno A',
+      numeroProcesso: 'P-001',
+      turmaId: turma.id,
+    })
+    await Aluno.create({ nome: 'Aluno B', numeroProcesso: 'P-0010', turmaId: turma.id })
+
+    const ficha = await client.get(`/api/v1/alunos/${aluno.id}`).bearerToken(token)
+    ficha.assertStatus(200)
+    ficha.assertBodyContains({
+      id: aluno.id,
+      nome: aluno.nome,
+      numero_processo: aluno.numeroProcesso,
+      turma_id: turma.id,
+      turma: { id: turma.id, codigo: turma.codigo },
+    })
+
+    const inexistente = await client.get('/api/v1/alunos/2147483647').bearerToken(token)
+    inexistente.assertStatus(404)
+
+    const pesquisa = await client
+      .get('/api/v1/alunos')
+      .bearerToken(token)
+      .qs({ numero_processo: aluno.numeroProcesso })
+    pesquisa.assertStatus(200)
+    const { data } = dadosDaResposta<{ data: { id: number }[] }>(pesquisa)
+    assert.deepEqual(
+      data.map((registo) => registo.id),
+      [aluno.id]
+    )
   })
 
   test('preserva a autoria e a turma histórica, com medidas individuais', async ({

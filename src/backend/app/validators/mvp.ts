@@ -26,7 +26,12 @@ const filtros = {
 
 export const turmaValidator = vine.compile(turma)
 export const alunoValidator = vine.compile(aluno)
-export const alunoFiltrosValidator = vine.compile(vine.object(filtros))
+export const alunoFiltrosValidator = vine.compile(
+  vine.object({
+    ...filtros,
+    numero_processo: vine.string().trim().minLength(1).maxLength(255).optional(),
+  })
+)
 
 export const ocorrenciaValidator = vine.compile(
   vine.object({
