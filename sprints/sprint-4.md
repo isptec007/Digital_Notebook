@@ -39,7 +39,7 @@
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Gustavo** | Desenhar o diagrama de casos de uso | Desenhar o diagrama de casos de uso | Mal estar |
 
 ### Dia2
 
