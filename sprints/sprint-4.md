@@ -94,7 +94,7 @@
 
 - **Issues selecionadas:** 6
 - **Throughput:** 6
-- **Cycle Time médio:** 9 dias
+- **Cycle Time:** 9 dias
 - **Issue com maior Cycle Time:** T14
 
 ## Sprint Retrospective
