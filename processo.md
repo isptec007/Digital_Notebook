@@ -350,21 +350,19 @@ Usar as quatro medidas definidas no Kanban Guide [3]. O enunciado exige, em cada
 
 Registar as mudanças de estado e respectivas datas/horas para conseguir reconstruir o WIP máximo e calcular os tempos. Contar tempo corrido em horas ou dias reais, sem misturar com semanas simuladas.
 
-Modelo a preencher em cada `sprints/sprint-N.md`:
+Informações Gerais das Sprints:
 
 | Métrica | Resultado real | Evidência |
 |---|---|---|
-| WIP máximo | [Preencher] | [Link/registo] |
-| Throughput | [Preencher] | [Link/registo] |
-| Idade do item mais antigo | [Issue e idade] | [Link/registo] |
+| WIP máximo | 9 | (https://github.com/isptec007/Digital_Notebook/blob/main/docs/wip%20maximo.png |
+| Throughput | 9 | https://github.com/isptec007/Digital_Notebook/blob/main/docs/troughput%20maximo.png |
+| Idade do item mais antigo | 1 semana(real) | https://github.com/isptec007/Digital_Notebook/blob/main/docs/issue%20mais%20antiga.png |
 
 | Issue concluída | Data/hora de início | Data/hora de conclusão | Cycle Time |
 |---|---|---|---|
 | [#n] | [Preencher] | [Preencher] | [Preencher] |
 | [#n] | [Preencher] | [Preencher] | [Preencher] |
 | [#n] | [Preencher] | [Preencher] | [Preencher] |
-
-Acrescentar um parágrafo sobre o significado das métricas, as dificuldades observadas e a melhoria a experimentar. Se não houver itens em andamento, a idade é não aplicável. Se houver menos de três itens concluídos, registar todos os disponíveis e explicar a limitação. Não inventar valores.
 
 ## 15. Organização da documentação e evidências
 
