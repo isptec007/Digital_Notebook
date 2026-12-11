@@ -10,62 +10,38 @@ criar os modulos autenticação, turmas, alunos e ocorrências
 - T03 — Configurar a estrutura inicial da aplicação
 - T04 — Criar o modelo de dados do MVP
 - T05 — Criar o protótipo da interface
-
+| Issue concluída | Data | Data | Cycle Time |
+|---|---|---|---|
+| T03 |27 de novembro|1 de dezembro |4 dias|
+| T04 | 27 de novembro |11 de dezembro|15 dias|
 
 ## Daily Scrum
-### Dia1
-Arquimedes: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Delfina: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Evandro: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Gustavo: 
-  Ontem: nenhuma
-  Hoje: Vou criar a estrutura de pastas do frontend
-  Impedimentos: Nenhum
-### Dia2
-Arquimedes: 
-  Ontem: nenhum
-  Hoje: criar a estrutura inicial do backend, e preparando ambiente docker
-  Impedimentos: nenhum
-Delfina: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Evandro: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Gustavo: 
-  Ontem: Crie a estrutura de pastas do frontend
-  Hoje: Mapear as telas da caderneta digital
-  Impedimentos: Nenhum
+### Dia 1
 
-### Dia4
-Arquimedes: 
-  Ontem: criar estrutura do backend, e preparar o ambiente docker
-  Hoje: fazer o modelo conceitual
-  Impedimentos: nenhum
-Delfina: 
-  Ontem:
-  Hoje:
-  Impedimentos:
-Evandro: 
-  Ontem: 
-  Hoje: Configurar a estrutura inicial do backend, Implementar o docker-compose, Configurar o Swagger UI
-  Impedimentos: Nenhum
-Gustavo: 
-  Ontem: Mapear as telas da caderneta digital
-  Hoje: Nenhuma
-  Impedimentos: Nenhum
+| Membro | Ontem | Hoje | Impedimentos |
+|---|---|---|---|
+| Arquimedes | — | — | — |
+| Delfina | — | — | — |
+| Evandro | — | — | — |
+| Gustavo | Nenhuma | Vou criar a estrutura de pastas do frontend | Nenhum |
 
+### Dia 2
+
+| Membro | Ontem | Hoje | Impedimentos |
+|---|---|---|---|
+| Arquimedes | Nenhum | Criar a estrutura inicial do backend e preparar o ambiente Docker | Nenhum |
+| Delfina | — | — | — |
+| Evandro | — | — | — |
+| Gustavo | Criar a estrutura de pastas do frontend | Mapear as telas da caderneta digital | Nenhum |
+
+### Dia 4
+
+| Membro | Ontem | Hoje | Impedimentos |
+|---|---|---|---|
+| Arquimedes | Criar a estrutura do backend e preparar o ambiente Docker | Fazer o modelo conceitual | Nenhum |
+| Delfina | — | — | — |
+| Evandro | — | Configurar a estrutura inicial do backend, implementar o `docker-compose` e configurar o Swagger UI | Nenhum |
+| Gustavo | Mapear as telas da caderneta digital | Nenhuma | Nenhum |
   
   
 #### Decisões do grupo
