@@ -13,8 +13,6 @@
 ### Issues Selecionadas
 
 
-- T06 — Implementar autenticação de utilizadores
-- T07 — Implementar controlo de acesso por perfil
 - T09 — Implementar gestão de turmas
 - T10 — Implementar cadastro de alunos
 - T11 — Implementar consulta e edição de alunos
@@ -22,6 +20,14 @@
 - T13 — Associar vários alunos a uma ocorrência
 - T14 — Implementar consulta e edição de ocorrências
 
+| Issue concluída | Data | Data | Cycle Time |
+|---|---|---|---|
+| T09  |27 de novembro|7 de dezembro | 9 dias|
+| T10  | 27 de novembro| 7 de dezembro | 9 dias|
+| T11  | 27 de novembro| 7 de dezembro | 9 dias|
+| T12  | 27 de novembro| 7 de dezembro | 9 dias|
+| T13  | 27 de novembro| 7 de dezembro | 9 dias|
+| T14  | 27 de novembro| 7 de dezembro | 9 dias|
 
 ### Decisões do Grupo
 
@@ -72,21 +78,50 @@
 
 ### Status da Meta
 
-- **Resultado:**
-- **Contexto:**
+- **Resultado:** Meta alcançada, com a implementação das funcionalidades de gestão de turmas, gestão de alunos e gestão de ocorrências em desenvolvimento ou concluídas, conforme o estado das respetivas Issues.
+- **Contexto:** A Sprint teve como foco o desenvolvimento das funcionalidades fundamentais do Digital Notebook, dando continuidade ao trabalho iniciado nas Sprints anteriores. Também foram trabalhados aspectos relacionados com a autenticação, o controlo de acesso e a organização da aplicação.
 
 ### O que foi entregue (Incremento Técnico)
 
-- **[Preencher]:**
+- **Gestão de turmas:** Desenvolvimento das funcionalidades de criação e gestão de turmas.
+- **Gestão de alunos:** Implementação das funcionalidades de cadastro, consulta e edição de alunos.
+- **Registo de ocorrências:** Desenvolvimento da funcionalidade de registo de ocorrências escolares.
+- **Associação de alunos:** Implementação da associação de vários alunos a uma ocorrência.
+- **Consulta de ocorrências:** Desenvolvimento das funcionalidades de consulta e edição de ocorrências.
+- **Documentação:** Elaboração do diagrama de casos de uso para representar as funcionalidades e os atores do sistema.
+
+### Métricas da Sprint
+
+- **Issues selecionadas:** 6
+- **Throughput:** 6
+- **Cycle Time médio:** 9 dias
+- **Issue com maior Cycle Time:** T14
 
 ## Sprint Retrospective
 
 ### O que funcionou bem
 
+- A equipa conseguiu dar continuidade ao desenvolvimento das funcionalidades previstas no backlog.
+- Houve evolução na implementação dos módulos de gestão de turmas, alunos e ocorrências.
+- A utilização do GitHub Projects facilitou a organização e o acompanhamento das tarefas.
+- A elaboração do diagrama de casos de uso ajudou a clarificar as funcionalidades e os atores do sistema.
+- A divisão do trabalho permitiu que diferentes membros contribuíssem para o desenvolvimento do projeto.
+
 ### O que precisa melhorar
 
-- **[Preencher]**
+- Melhorar a gestão do tempo para garantir que as tarefas sejam concluídas dentro do período da Sprint.
+- Reforçar a comunicação entre os membros da equipa durante o desenvolvimento.
+- Acompanhar com maior frequência o estado das Issues para identificar atrasos.
+- Realizar testes contínuos para identificar e corrigir problemas durante a implementação.
+- Melhorar a estimativa do esforço necessário para concluir cada tarefa.
+- Evitar acumular tarefas em progresso sem concluir as que já foram iniciadas.
 
 ### Plano de Execução para a Próxima Sprint
 
-- **[Preencher]** Dar continuidade às funcionalidades não concluídas e priorizar o registo e acompanhamento de ocorrências.
+- Dar continuidade às funcionalidades que não foram concluídas.
+- Priorizar a implementação do registo e acompanhamento de medidas aplicadas aos alunos.
+- Desenvolver o histórico individual do aluno.
+- Realizar testes de integração das funcionalidades do MVP.
+- Validar a responsividade e a acessibilidade da aplicação.
+- Preparar a publicação da aplicação online.
+- Melhorar o acompanhamento do WIP e do Cycle Time.
