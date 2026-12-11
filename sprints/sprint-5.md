@@ -71,24 +71,52 @@
 
 ### Status da Meta
 
-- **Resultado:** *[Preencher após a conclusão da sprint]*
-- **Contexto:** *[Descrever as funcionalidades concluídas, as funcionalidades pendentes e os resultados dos testes e da publicação]*
+- **Resultado:** [Preencher após a conclusão da Sprint: Meta alcançada, parcialmente alcançada ou não alcançada.]
+- **Contexto:** A Sprint 5 teve como objetivo finalizar o MVP do Digital Notebook, concentrando-se na implementação do registo e gestão de medidas, no histórico individual dos alunos, na validação da interface, nos testes de integração e na publicação da aplicação. Esta etapa representa o encerramento do ciclo de desenvolvimento previsto para o projeto.
 
 ### O que foi entregue (Incremento Técnico)
 
-- **Registo e gestão de medidas:** Implementação do registo, consulta e edição das medidas aplicadas aos alunos.
-- **Histórico individual do aluno:** Disponibilização do histórico das informações e ocorrências associadas a cada aluno.
-- **Dados de demonstração:** Criação de dados fictícios para apresentar e testar as funcionalidades do sistema.
-- **Responsividade e acessibilidade:** Validação e ajustes da interface para diferentes dispositivos e condições de utilização.
-- **Testes de integração:** Verificação da comunicação e funcionamento conjunto dos módulos do MVP.
-- **Publicação online:** Disponibilização da aplicação num ambiente acessível pela Internet.
+- **Registo e gestão de medidas:** Implementação das funcionalidades de registo, consulta e edição das medidas aplicadas aos alunos.
+- **Histórico individual do aluno:** Disponibilização de um histórico centralizado com as informações e ocorrências associadas a cada aluno.
+- **Dados de demonstração:** Criação de dados fictícios para facilitar a demonstração e avaliação das funcionalidades do sistema.
+- **Responsividade e acessibilidade:** Validação e realização de ajustes na interface para melhorar a utilização em diferentes dispositivos.
+- **Testes de integração:** Verificação do funcionamento conjunto dos módulos e identificação de possíveis falhas no MVP.
+- **Publicação online:** Preparação e disponibilização da aplicação num ambiente acessível pela Internet.
+
+### Métricas da Sprint
+
+- **Issues selecionadas:** 7
+- **Issues concluídas:** [Preencher]
+- **Throughput:** [Preencher]
+- **Cycle Time:** [Preencher]
+- **Issue com maior Cycle Time:** [Preencher]
+- **WIP máximo observado:** [Preencher]
 
 ## Sprint Retrospective
 
 ### O que funcionou bem
 
-- *[Preencher após a retrospectiva]*
+- A equipa conseguiu concentrar os esforços na finalização das funcionalidades essenciais do MVP.
+- A divisão das responsabilidades permitiu trabalhar em diferentes módulos em simultâneo.
+- A utilização do GitHub Projects facilitou o acompanhamento das Issues e do progresso da Sprint.
+- A criação de dados fictícios permitiu preparar uma demonstração mais próxima de um cenário real de utilização.
+- A realização de testes de integração contribuiu para verificar o funcionamento conjunto das funcionalidades.
+- A colaboração entre os membros foi importante para resolver problemas e concluir as atividades previstas.
 
 ### O que precisa melhorar
 
-- *[Preencher após a retrospectiva]*
+- Melhorar a estimativa do tempo necessário para concluir as tarefas.
+- Reforçar os testes ao longo do desenvolvimento, evitando concentrá-los apenas na fase final.
+- Melhorar a comunicação e a sincronização entre os módulos do frontend e backend.
+- Acompanhar continuamente o WIP e o Cycle Time para identificar atrasos.
+- Reservar mais tempo para validação, correção de erros e preparação da publicação.
+- Melhorar a documentação técnica para facilitar futuras manutenções e evoluções do sistema.
+
+### Encerramento do Projeto
+
+- Consolidar a documentação técnica e funcional do Digital Notebook.
+- Verificar se todas as funcionalidades previstas para o MVP estão operacionais.
+- Confirmar a disponibilidade da aplicação publicada.
+- Organizar as evidências do desenvolvimento e dos testes realizados.
+- Registar as principais aprendizagens da equipa durante as cinco Sprints.
+- Identificar melhorias e funcionalidades que poderão ser desenvolvidas numa futura versão do sistema.
