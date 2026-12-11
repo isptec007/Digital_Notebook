@@ -92,10 +92,3 @@
 ### O que precisa melhorar
 
 - *[Preencher após a retrospectiva]*
-
-### Plano de Execução para a Próxima Sprint
-
-- Avaliar os resultados da utilização e demonstração do MVP.
-- Corrigir eventuais erros identificados durante os testes e a utilização da aplicação.
-- Implementar melhorias com base no feedback dos utilizadores.
-- Dar continuidade às funcionalidades que não tenham sido concluídas nesta sprint.
