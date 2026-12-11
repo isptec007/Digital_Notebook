@@ -32,30 +32,30 @@
 
 ### Dia1
 
-| **Membro**     | **Ontem**     | **Hoje**                     | **Impedimentos** |
-| -------------- | ------------- | ---------------------------- | ---------------- |
-| **Arquimedes** | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
-| **Delfina**    | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
-| **Evandro**    | *[Preencher]* | *[Preencher]*                | *[Preencher]*    |
-| **Gustavo**    | nenhuma       | Coordenadar o sprint planing | nenhum           |
+| **Membro**     | **Ontem**     | **Hoje**                                | **Impedimentos** |
+| -------------- | ------------- | --------------------------------------- | ---------------- |
+| **Arquimedes** | nenhuma       | Finalizar modelo conceptual e lógico     | nenhum           |
+| **Delfina**    | *[Preencher]* | *[Preencher]*                            | *[Preencher]*    |
+| **Evandro**    | *[Preencher]* | *[Preencher]*                            | *[Preencher]*    |
+| **Gustavo**    | nenhuma       | Coordenar o planeamento da sprint        | nenhum           |
 
 ### Dia2
 
 | **Membro**     | **Ontem**                    | **Hoje**                                                | **Impedimentos** |
 | -------------- | ---------------------------- | ------------------------------------------------------- | ---------------- |
-| **Arquimedes** | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
+| **Arquimedes** | Finalizar modelo lógico      | Criar migrations e models                               | nenhum           |
 | **Delfina**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
 | **Evandro**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
-| **Gustavo**    | Coordenadar o sprint planing | Prototipar a tela de login e navegação entre as paginas | *[Preencher]*    |
+| **Gustavo**    | Coordenar o planeamento      | Prototipar a tela de login e navegação entre as páginas | *[Preencher]*    |
 
 ### Dia3
 
-| **Membro**     | **Ontem**                                            | **Hoje**                                                           | **Impedimentos** |
-| -------------- | ---------------------------------------------------- | ------------------------------------------------------------------ | ---------------- |
-| **Arquimedes** | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
-| **Delfina**    | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
-| **Evandro**    | *[Preencher]*                                        | *[Preencher]*                                                      | *[Preencher]*    |
-| **Gustavo**    | Prototipar a tela de login e navegação entre paginas | Prototipar as telas restantes da caderneta do coordenador do curso | nenhuma          |
+| **Membro**     | **Ontem**                     | **Hoje**                                                           | **Impedimentos** |
+| -------------- | ----------------------------- | ------------------------------------------------------------------ | ---------------- |
+| **Arquimedes** | Criar migrations e models     | Implementar as rotas e os controllers                              | nenhum           |
+| **Delfina**    | *[Preencher]*                 | *[Preencher]*                                                      | *[Preencher]*    |
+| **Evandro**    | *[Preencher]*                 | *[Preencher]*                                                      | *[Preencher]*    |
+| **Gustavo**    | Prototipar login e navegação  | Prototipar as restantes telas da caderneta do coordenador do curso | nenhuma          |
 
 ### Dia4
 

@@ -32,9 +32,9 @@ Gustavo:
   Impedimentos: Nenhum
 ### Dia2
 Arquimedes: 
-  Ontem:
-  Hoje:
-  Impedimentos:
+  Ontem: nenhum
+  Hoje: criar a estrutura inicial do backend, e preparando ambiente docker
+  Impedimentos: nenhum
 Delfina: 
   Ontem:
   Hoje:
@@ -48,12 +48,11 @@ Gustavo:
   Hoje: Mapear as telas da caderneta digital
   Impedimentos: Nenhum
 
-
 ### Dia4
 Arquimedes: 
-  Ontem:
-  Hoje:
-  Impedimentos:
+  Ontem: criar estrutura do backend, e preparar o ambiente docker
+  Hoje: fazer o modelo conceitual
+  Impedimentos: nenhum
 Delfina: 
   Ontem:
   Hoje:

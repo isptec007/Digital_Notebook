@@ -50,9 +50,70 @@ O frontend está localizado em `src/front/`. Os ficheiros de configuração e as
 
 #### Backend
 
-Ainda não existe uma implementação de backend no repositório. Por isso, a linguagem, framework, API e base de dados devem ser definidos pela equipa antes da integração.
+O backend do MVP usa AdonisJS 7, TypeScript e Lucid com PostgreSQL 17. Disponibiliza autenticação, turmas, alunos, ocorrências, medidas e histórico. As rotas estão em `src/backend/start/routes.ts`, sob `/api/v1`; `src/backend/openapi.yaml` é a fonte do contrato servido em YAML e JSON. [Implementação do backend do MVP](docs/backend-mvp.md)
 
-O backend deverá ser criado em `src/back/` e a aplicação será considerada integrada quando o frontend passar a consumir os seus endpoints para autenticação, turmas, alunos e ocorrências.
+### Executar com Docker
+
+Instala o Docker com o plugin Compose. Usa Compose 2.32 ou superior para activar o modo de desenvolvimento com `--watch`. Na primeira execução, o Docker descarrega as imagens e as dependências.
+
+Na raiz do repositório, cria o ficheiro de configuração e gera uma chave local:
+
+```bash
+cp .env.example .env
+docker compose run --build --rm --no-deps backend node ace generate:key --show
+```
+
+Cola o valor apresentado em `APP_KEY` no `.env` da raiz e arranca os serviços:
+
+```bash
+docker compose up --build --wait
+```
+
+| Serviço | Endereço local |
+|---|---|
+| Frontend | [http://localhost:3000](http://localhost:3000) |
+| Swagger UI | [http://localhost:3333/docs](http://localhost:3333/docs) |
+| Especificação OpenAPI | [http://localhost:3333/openapi.json](http://localhost:3333/openapi.json) |
+| PostgreSQL | `localhost:5435` |
+
+O Compose aplica as migrações antes de iniciar o backend. `docker compose down` pára os serviços e mantém os dados no volume `postgres_data`. O MVP tem uma migração por tabela; quem ainda usa uma base local descartável com o histórico anterior pode recriá-la para adoptar as novas migrações. [Migrações e volume local](docs/backend-mvp.md#migrações-e-volume-local)
+
+Se uma porta local estiver ocupada, ajusta `BACKEND_PORT`, `FRONTEND_PORT` ou `POSTGRES_PORT` no `.env` da raiz. Se já tiveres um volume PostgreSQL deste projecto, indica no `.env` o utilizador, a base e a palavra-passe usados na sua criação.
+
+Para trabalhar apenas no backend, usa `docker compose up --build --wait backend`. Para sincronizar alterações no código do backend durante o desenvolvimento, usa `docker compose up --build --watch backend`.
+
+```bash
+docker compose ps
+docker compose logs --tail=50 backend postgres
+docker compose exec backend node ace migration:status
+docker compose exec backend node ace migration:run
+```
+
+O último comando aplica novas migrações durante o desenvolvimento. Se estiveres a usar o modo `--watch`, copia para o repositório o esquema gerado pelo Lucid depois de aplicar uma migração nova:
+
+```bash
+docker compose cp backend:/app/database/schema.ts ./src/backend/database/schema.ts
+```
+
+### Executar o backend fora do Docker
+
+Com Node.js 24 e npm 11 ou superior, podes manter apenas o PostgreSQL no Docker. Cria o `.env` da raiz como indicado acima. A chave desta execução fica em `src/backend/.env`.
+
+```bash
+docker compose up --wait postgres
+cd src/backend
+cp .env.example .env
+npm ci
+node ace generate:key
+node ace migration:run
+npm run dev
+```
+
+Se alteraste as credenciais ou a porta publicada do PostgreSQL no `.env` da raiz, replica esses valores em `src/backend/.env`.
+
+Usa `SWAGGER_ENABLED=false` para desactivar as rotas de documentação. O Swagger fica desactivado por omissão quando `NODE_ENV=production`.
+
+O estágio `production` do Dockerfile do backend gera a imagem compilada com `docker build -t digital-notebook-backend ./src/backend`. Nesse ambiente, indica `HOST=0.0.0.0` e os restantes valores de execução com base em `src/backend/.env.example`. Aplica as migrações no ambiente de destino com `node ace migration:run --force` antes de iniciar o servidor.
 
 ### Pré-requisitos
 
@@ -119,7 +180,7 @@ Execute estes comandos dentro da pasta `src/front`:
 
 ### Configuração de ambiente
 
-Atualmente o frontend não exige variáveis de ambiente para iniciar. Caso o backend passe a exigir configuração, cada membro deverá criar o ficheiro local `.env.local` em `src/front/` com base em um `.env.example` fornecido pela equipa. Não devem ser submetidos ao Git ficheiros `.env.local`, segredos ou credenciais.
+O frontend não exige variáveis de ambiente para iniciar. Para executar os serviços com Docker, cria o `.env` da raiz com base em `.env.example`. Não devem ser submetidos ao Git ficheiros locais de ambiente, segredos ou credenciais.
 
 ## Manual do utilizador
 
@@ -127,16 +188,7 @@ O manual será actualizado à medida que os módulos do MVP forem disponibilizad
 
 ## Relatório de testes
 
-Os testes iniciais cobrem a interface Swagger UI, os ficheiros locais, o documento OpenAPI e a ausência da rota de cadastro do starter kit. Executa estes comandos na raiz com o ambiente Docker configurado.
-
-```bash
-docker compose run --rm --no-deps -e SWAGGER_ENABLED=true backend npm test
-docker compose run --rm --no-deps backend npm run lint
-docker compose run --rm --no-deps backend npm run typecheck
-docker compose run --rm --no-deps backend npm run build
-```
-
-Na verificação inicial, passaram os dois testes funcionais, o lint, a verificação de tipos e a compilação. O Compose iniciou os três serviços com sucesso. O Swagger abriu no Chromium e o histórico das migrações foi preservado após reiniciar o PostgreSQL.
+Os testes cobrem o contrato OpenAPI, a autenticação e o fluxo de turmas, alunos, ocorrências, medidas e histórico. As instruções incluem a criação de uma base PostgreSQL de teste. [Executar as verificações](docs/backend-mvp.md#verificação)
 
 Todos os dados pessoais utilizados nos testes e demonstrações devem ser fictícios.
 
@@ -149,6 +201,14 @@ O desenvolvimento segue Scrum e Kanban, com cinco Sprints de quatro dias reais. 
 - [Registos das Sprints](sprints/)
 - GitHub Projects: [\[Adicionar URL do quadro\]](https://github.com/orgs/isptec007/projects/3)
 - Repositório: [\[Adicionar URL do repositório\]](https://github.com/isptec007/Digital_Notebook)
+
+## Modelação da base de dados
+
+- [Modelo conceptual revisto](docs/modelagem/modelo-conceitual-revisto.svg)
+- [Modelo lógico revisto do MVP](docs/modelagem/modelo-logico-mvp.svg)
+- [Implementação do backend do MVP](docs/backend-mvp.md)
+- [Esboço conceptual original](docs/modelagem/modelo-conceitual.jpg)
+- [Modelo lógico anterior](docs/modelagem/modelo-logico%20%282%29.jpg)
 
 ## Equipa
 

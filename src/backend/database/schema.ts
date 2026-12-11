@@ -7,6 +7,19 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AlunoSchema extends BaseModel {
+  static $columns = ['id', 'nome', 'numeroProcesso', 'turmaId'] as const
+  $columns = AlunoSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare nome: string
+  @column()
+  declare numeroProcesso: string
+  @column()
+  declare turmaId: number
+}
+
 export class AuthAccessTokenSchema extends BaseModel {
   static $columns = ['abilities', 'createdAt', 'expiresAt', 'hash', 'id', 'lastUsedAt', 'name', 'tokenableId', 'type', 'updatedAt'] as const
   $columns = AuthAccessTokenSchema.$columns
@@ -32,8 +45,66 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class MedidaSchema extends BaseModel {
+  static $columns = ['dataDecisao', 'descricao', 'id', 'ocorrenciaAlunoId'] as const
+  $columns = MedidaSchema.$columns
+  @column.date()
+  declare dataDecisao: DateTime
+  @column()
+  declare descricao: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ocorrenciaAlunoId: number
+}
+
+export class OcorrenciaAlunoSchema extends BaseModel {
+  static $columns = ['alunoId', 'id', 'ocorrenciaId', 'turmaIdNaOcorrencia'] as const
+  $columns = OcorrenciaAlunoSchema.$columns
+  @column()
+  declare alunoId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ocorrenciaId: number
+  @column()
+  declare turmaIdNaOcorrencia: number
+}
+
+export class OcorrenciaSchema extends BaseModel {
+  static $columns = ['criadaEm', 'criadaPorId', 'descricao', 'id', 'local', 'ocorridaEm', 'titulo'] as const
+  $columns = OcorrenciaSchema.$columns
+  @column.dateTime()
+  declare criadaEm: DateTime
+  @column()
+  declare criadaPorId: number
+  @column()
+  declare descricao: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare local: string
+  @column.dateTime()
+  declare ocorridaEm: DateTime
+  @column()
+  declare titulo: string
+}
+
+export class TurmaSchema extends BaseModel {
+  static $columns = ['anoLectivo', 'codigo', 'id', 'nome'] as const
+  $columns = TurmaSchema.$columns
+  @column()
+  declare anoLectivo: string
+  @column()
+  declare codigo: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare nome: string
+}
+
 export class UserSchema extends BaseModel {
-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
+  static $columns = ['createdAt', 'email', 'fullName', 'id', 'password', 'status', 'updatedAt', 'userType', 'username'] as const
   $columns = UserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -45,6 +116,12 @@ export class UserSchema extends BaseModel {
   declare id: number
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+  @column()
+  declare userType: string
+  @column()
+  declare username: string | null
 }

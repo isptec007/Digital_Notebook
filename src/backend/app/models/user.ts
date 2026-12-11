@@ -5,14 +5,11 @@ import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import { type AccessToken, DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static accessTokens = DbAccessTokensProvider.forModel(User)
+  static accessTokens = DbAccessTokensProvider.forModel(User, { expiresIn: '30 days' })
   declare currentAccessToken?: AccessToken
 
-  get initials() {
-    const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
-    if (first && last) {
-      return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
-    }
-    return `${first.slice(0, 2)}`.toUpperCase()
+  /** Limita o acesso a contas activas com um perfil previsto para o MVP. */
+  get podeAcederAoMvp() {
+    return this.status === 'ACTIVE' && ['ADMIN', 'COORDENADOR'].includes(this.userType)
   }
 }

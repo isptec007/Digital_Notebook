@@ -92,7 +92,7 @@ A publicação online é opcional e valorizada na avaliação. Nenhuma extensão
 
 **Critérios de aceitação:**
 - [ ] É possível cadastrar, listar e editar turmas.
-- [ ] O identificador da turma é obrigatório e não pode ser duplicado.
+- [ ] O código da turma apresentado no cadastro é obrigatório e único.
 - [ ] É possível consultar os alunos associados à turma.
 - [ ] Os dados são guardados de forma persistente.
 
@@ -122,7 +122,7 @@ A publicação online é opcional e valorizada na avaliação. Nenhuma extensão
 
 **Critérios de aceitação:**
 - [ ] É possível informar título, data, hora, local e descrição detalhada.
-- [ ] O sistema identifica o utilizador que fez o registo.
+- [ ] O sistema regista o utilizador autenticado como autor e preserva a autoria original nas edições.
 - [ ] Os campos obrigatórios são validados.
 - [ ] A ocorrência é guardada de forma persistente.
 
@@ -183,6 +183,7 @@ A publicação online é opcional e valorizada na avaliação. Nenhuma extensão
 
 **Critérios de aceitação:**
 - [ ] É possível associar várias pessoas a uma ocorrência, com nome e tipo de participação.
+- [ ] A associação como testemunha ou interveniente é independente da associação como aluno envolvido para efeitos de medidas.
 - [ ] As informações aparecem nos detalhes da ocorrência.
 
 ### RF14 — Acompanhamento das medidas (pós-MVP)

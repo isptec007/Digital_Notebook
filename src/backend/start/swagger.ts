@@ -1,11 +1,26 @@
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import app from '@adonisjs/core/services/app'
 import router from '@adonisjs/core/services/router'
 import swaggerUi from 'swagger-ui-dist'
-import document from '#config/openapi'
+import { parse } from 'yaml'
 
 const assetsDirectory = swaggerUi.getAbsoluteFSPath()
 
-router.get('/openapi.json', () => document).as('docs.openapi')
+/** Lê a especificação canónica utilizada pelo Swagger e pelos clientes. */
+function specification() {
+  return readFile(app.makePath('openapi.yaml'), 'utf-8')
+}
+
+router.get('/openapi.json', async () => parse(await specification())).as('docs.openapi')
+
+router
+  .get('/openapi.yaml', async ({ response }) => {
+    return response
+      .header('content-type', 'application/yaml; charset=utf-8')
+      .send(await specification())
+  })
+  .as('docs.openapi_yaml')
 
 router
   .get('/docs', ({ response }) => {
@@ -22,7 +37,7 @@ router
     <div id="swagger-ui"></div>
     <script src="/docs/swagger-ui-bundle.js"></script>
     <script>
-      SwaggerUIBundle({ url: '/openapi.json', dom_id: '#swagger-ui', validatorUrl: null })
+      SwaggerUIBundle({ url: '/openapi.yaml', dom_id: '#swagger-ui', validatorUrl: null })
     </script>
   </body>
 </html>`

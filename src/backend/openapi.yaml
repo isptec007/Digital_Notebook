@@ -1,0 +1,387 @@
+openapi: 3.0.3
+info:
+  title: Caderneta Digital do Coordenador de Turno
+  version: 1.0.0
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Iniciar sessão
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Conta autenticada e token Bearer
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/Utilizador' }
+                  token: { type: string }
+        '400': { description: Credenciais inválidas }
+        '401': { description: Conta sem acesso }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /auth/logout:
+    post:
+      summary: Terminar a sessão actual
+      responses:
+        '200': { description: Token revogado }
+        '401': { $ref: '#/components/responses/SemSessao' }
+  /auth/me:
+    get:
+      summary: Consultar a conta autenticada
+      responses:
+        '200':
+          description: Dados da conta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Utilizador' }
+        '401': { $ref: '#/components/responses/SemSessao' }
+  /turmas:
+    get:
+      summary: Listar turmas
+      responses:
+        '200':
+          description: Turmas por código
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Turma' }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
+    post:
+      summary: Registar turma
+      requestBody: &turmaBody
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosTurma' }
+      responses:
+        '201': { description: Turma registada }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /turmas/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar a turma e os seus alunos
+      responses:
+        '200': { description: Turma com os alunos actuais }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarTurma
+      summary: Editar turma
+      requestBody: *turmaBody
+      responses:
+        '200': { description: Turma actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarTurma
+  /alunos:
+    get:
+      summary: Listar e pesquisar alunos
+      parameters:
+        - $ref: '#/components/parameters/Pesquisa'
+        - name: numero_processo
+          in: query
+          description: Número de processo exacto do aluno
+          schema: { type: string, minLength: 1, maxLength: 255, example: 'P-001' }
+        - $ref: '#/components/parameters/Turma'
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/PorPagina'
+      responses:
+        '200': { description: Lista paginada de alunos com as turmas actuais }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
+    post:
+      summary: Registar aluno
+      requestBody: &alunoBody
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosAluno' }
+      responses:
+        '201': { description: Aluno registado }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /alunos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar um aluno
+      responses:
+        '200':
+          description: Ficha do aluno e turma actual
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Aluno' }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarAluno
+      summary: Editar aluno ou transferi-lo para outra turma
+      requestBody: *alunoBody
+      responses:
+        '200': { description: Aluno actualizado }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarAluno
+  /alunos/{id}/historico:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar as ocorrências e medidas do aluno
+      responses:
+        '200':
+          description: Ficha e envolvimentos do aluno, com medidas individuais
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  aluno: { $ref: '#/components/schemas/Aluno' }
+                  envolvimentos:
+                    type: array
+                    items: { $ref: '#/components/schemas/Envolvimento' }
+        '404': { $ref: '#/components/responses/Inexistente' }
+  /ocorrencias:
+    get:
+      summary: Pesquisar ocorrências
+      parameters:
+        - $ref: '#/components/parameters/Pesquisa'
+        - name: turma_id
+          in: query
+          description: Turma do aluno à data do facto
+          schema: { type: integer, minimum: 1 }
+        - name: data
+          in: query
+          description: Data do facto no fuso Africa/Luanda
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/PorPagina'
+      responses:
+        '200': { description: Lista paginada de ocorrências }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
+    post:
+      summary: Registar ocorrência e alunos envolvidos
+      requestBody: &ocorrenciaBody
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosOcorrencia' }
+      responses:
+        '201': { description: Ocorrência registada pelo coordenador autenticado }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /ocorrencias/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Consultar a ocorrência e os alunos envolvidos
+      responses:
+        '200':
+          description: Ocorrência com envolvidos, turmas históricas e medidas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ocorrencia' }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    put: &editarOcorrencia
+      summary: Editar ocorrência e actualizar os envolvidos
+      description: Omitir alunos preserva as associações. Enviar a lista substitui as associações que podem ser alteradas.
+      requestBody: *ocorrenciaBody
+      responses:
+        '200': { description: Ocorrência actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '409': { $ref: '#/components/responses/Conflito' }
+        '422': { $ref: '#/components/responses/Violacao' }
+    patch: *editarOcorrencia
+  /ocorrencias/{id}/medidas:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      summary: Listar medidas aplicadas
+      responses:
+        '200':
+          description: Medidas com identificação do envolvimento e do aluno
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Medida' }
+        '404': { $ref: '#/components/responses/Inexistente' }
+    post:
+      summary: Aplicar medida a um aluno envolvido
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DadosMedida'
+                - type: object
+                  required: [aluno_id]
+                  properties:
+                    aluno_id: { type: integer, minimum: 1 }
+      responses:
+        '201': { description: Medida registada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '422': { $ref: '#/components/responses/Violacao' }
+  /ocorrencias/{id}/medidas/{medida_id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: medida_id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    put:
+      summary: Editar descrição e data da decisão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DadosMedida' }
+      responses:
+        '200': { description: Medida actualizada }
+        '404': { $ref: '#/components/responses/Inexistente' }
+        '422': { $ref: '#/components/responses/Violacao' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Pesquisa:
+      name: pesquisa
+      in: query
+      schema: { type: string }
+    Turma:
+      name: turma_id
+      in: query
+      description: Turma actual do aluno
+      schema: { type: integer, minimum: 1 }
+    Pagina:
+      name: pagina
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PorPagina:
+      name: por_pagina
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+  responses:
+    SemSessao: { description: Token ausente ou inválido }
+    SemPermissao: { description: Esta operação exige um coordenador activo }
+    Inexistente: { description: Registo não encontrado }
+    Conflito: { description: Identificador duplicado, referência inválida ou associação protegida }
+    Violacao: { description: Dados inválidos ou aluno sem envolvimento na ocorrência }
+  schemas:
+    Utilizador:
+      type: object
+      properties:
+        id_usuario: { type: integer }
+        nome: { type: string, nullable: true }
+        username: { type: string, nullable: true }
+        email: { type: string, format: email }
+        tipo: { type: string, enum: [ADMIN, COORDENADOR] }
+        estado: { type: string, enum: [ACTIVE] }
+    DadosTurma:
+      type: object
+      required: [codigo, nome, ano_lectivo]
+      properties:
+        codigo: { type: string, maxLength: 40, example: 10A-2026 }
+        nome: { type: string }
+        ano_lectivo: { type: string }
+    Turma:
+      allOf:
+        - $ref: '#/components/schemas/DadosTurma'
+        - type: object
+          properties:
+            id: { type: integer }
+    DadosAluno:
+      type: object
+      required: [nome, numero_processo, turma_id]
+      properties:
+        nome: { type: string }
+        numero_processo: { type: string }
+        turma_id: { type: integer, minimum: 1 }
+    Aluno:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        numero_processo: { type: string }
+        turma_id: { type: integer }
+        turma: { $ref: '#/components/schemas/Turma' }
+    DadosOcorrencia:
+      type: object
+      required: [titulo, ocorrida_em, local, descricao]
+      properties:
+        titulo: { type: string }
+        ocorrida_em: { type: string, format: date-time, example: '2026-12-07T09:00:00+01:00' }
+        local: { type: string }
+        descricao: { type: string }
+        alunos:
+          type: array
+          items:
+            type: object
+            required: [aluno_id]
+            properties:
+              aluno_id: { type: integer, minimum: 1 }
+              turma_id_na_ocorrencia:
+                type: integer
+                minimum: 1
+                description: Indicar se o aluno frequentava outra turma à data do facto.
+    Ocorrencia:
+      type: object
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        ocorrida_em: { type: string, format: date-time }
+        local: { type: string }
+        descricao: { type: string }
+        criada_por_id: { type: integer }
+        criada_em: { type: string, format: date-time }
+        envolvidos:
+          type: array
+          items: { $ref: '#/components/schemas/Envolvimento' }
+    Envolvimento:
+      type: object
+      properties:
+        id: { type: integer }
+        ocorrencia_id: { type: integer }
+        aluno_id: { type: integer }
+        turma_id_na_ocorrencia: { type: integer }
+        medidas:
+          type: array
+          items: { $ref: '#/components/schemas/Medida' }
+    DadosMedida:
+      type: object
+      required: [descricao, data_decisao]
+      properties:
+        descricao: { type: string }
+        data_decisao: { type: string, format: date }
+    Medida:
+      allOf:
+        - $ref: '#/components/schemas/DadosMedida'
+        - type: object
+          properties:
+            id: { type: integer }
+            ocorrencia_aluno_id: { type: integer }

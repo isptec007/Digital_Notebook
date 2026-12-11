@@ -3,4 +3,10 @@
  * DO NOT EDIT manually
  */
 
-export const controllers = {}
+export const controllers = {
+  Alunos: () => import('#controllers/alunos_controller'),
+  Auth: () => import('#controllers/auth_controller'),
+  Medidas: () => import('#controllers/medidas_controller'),
+  Ocorrencias: () => import('#controllers/ocorrencias_controller'),
+  Turmas: () => import('#controllers/turmas_controller'),
+}

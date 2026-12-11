@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1208" height="799" viewBox="0 0 1208 799"
+     role="img" aria-labelledby="titulo descricao" xml:lang="pt">
+  <title id="titulo">Modelo conceptual da Caderneta Digital</title>
+  <desc id="descricao">No MVP, o coordenador regista e edita alunos e turmas e regista ocorrências.
+    Cada aluno pertence a uma turma actual. O envolvimento liga um aluno a uma ocorrência e à turma que frequentava
+    à data do facto. Um envolvimento pode ter várias medidas. No pós-MVP, testemunhas e intervenientes
+    são registados separadamente e podem prestar depoimentos.</desc>
+
+  <style>
+    text { fill: #16263c; font: 16px system-ui, sans-serif; }
+    .title { font-size: 32px; font-weight: 700; }
+    .section, .entity { font-size: 18px; font-weight: 700; }
+    .subtitle, .detail, .relationship, .legend { fill: #405268; font-size: 14px; }
+    .card { stroke: #9aacbb; stroke-width: 1.5; }
+    .account { fill: #d9e8fa; }
+    .school { fill: #d8eee7; }
+    .incident { fill: #fae5d9; }
+    .extension { fill: #ece6f7; }
+    .reference { fill: #fff; }
+    .edge { fill: none; stroke: #637c94; stroke-width: 2; stroke-linejoin: round; }
+    .optional { stroke-dasharray: 5 4; }
+    .permission { stroke: #315e9c; marker-end: url(#seta-coordenador); }
+    .permission-label { fill: #264f88; font-size: 14px; font-weight: 600; }
+    .cardinality { fill: #293f59; font-size: 14px; font-weight: 700; }
+    .separator { stroke: #adbac8; }
+  </style>
+
+  <defs>
+    <marker id="seta-coordenador" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#315e9c"/>
+    </marker>
+  </defs>
+
+  <rect width="1208" height="799" fill="#f6f8fb"/>
+  <text class="title" x="52" y="51">Modelo conceptual</text>
+  <text class="subtitle" x="52" y="75">Caderneta Digital do Coordenador de Turno</text>
+
+  <g aria-label="Núcleo do MVP">
+    <text class="section" x="52" y="110">Núcleo do MVP</text>
+
+    <g aria-label="Relações do MVP">
+      <path class="edge" d="M304 164H478"/>
+      <text class="relationship" x="391" y="152" text-anchor="middle">regista (coordenador)</text>
+      <text class="cardinality" x="316" y="183">1</text>
+      <text class="cardinality" x="466" y="183" text-anchor="end">0..N</text>
+
+      <path class="edge" d="M604 194V252"/>
+      <text class="cardinality" x="616" y="211">1</text>
+      <text class="relationship" x="616" y="230">reúne</text>
+      <text class="cardinality" x="616" y="247">0..N</text>
+
+      <path class="edge" d="M304 286H478"/>
+      <text class="relationship" x="391" y="274" text-anchor="middle">turma à data do facto</text>
+      <text class="cardinality" x="316" y="305">1</text>
+      <text class="cardinality" x="466" y="305" text-anchor="end">0..N</text>
+
+      <path class="edge" d="M730 286H904"/>
+      <text class="relationship" x="817" y="274" text-anchor="middle">pode ter</text>
+      <text class="cardinality" x="742" y="305">1</text>
+      <text class="cardinality" x="892" y="305" text-anchor="end">0..N</text>
+
+      <path class="edge" d="M604 320V378"/>
+      <text class="cardinality" x="616" y="337">0..N</text>
+      <text class="relationship" x="616" y="356">participa</text>
+      <text class="cardinality" x="616" y="373">1</text>
+
+      <path class="edge" d="M178 320V412H478"/>
+      <text class="relationship" x="328" y="400" text-anchor="middle">turma actual</text>
+      <text class="cardinality" x="190" y="339">1</text>
+      <text class="cardinality" x="466" y="431" text-anchor="end">0..N</text>
+    </g>
+
+    <g aria-label="Entidades do MVP">
+      <rect class="card account" x="52" y="126" width="252" height="68" rx="12"/>
+      <text class="entity" x="68" y="154">Utilizador</text>
+      <text class="detail" x="68" y="177">Administrador ou coordenador</text>
+
+      <rect class="card incident" x="478" y="126" width="252" height="68" rx="12"/>
+      <text class="entity" x="494" y="154">Ocorrência</text>
+      <text class="detail" x="494" y="177">Facto escolar registado</text>
+
+      <rect class="card school" x="52" y="252" width="252" height="68" rx="12"/>
+      <text class="entity" x="68" y="293">Turma</text>
+
+      <rect class="card incident" x="478" y="252" width="252" height="68" rx="12"/>
+      <text class="entity" x="494" y="280">Envolvimento</text>
+      <text class="detail" x="494" y="303">Um aluno numa ocorrência</text>
+
+      <rect class="card incident" x="904" y="252" width="252" height="68" rx="12"/>
+      <text class="entity" x="920" y="280">Medida</text>
+      <text class="detail" x="920" y="303">Decisão aplicada ao aluno</text>
+
+      <rect class="card school" x="478" y="378" width="252" height="68" rx="12"/>
+      <text class="entity" x="494" y="419">Aluno</text>
+    </g>
+
+    <g aria-label="Permissões do coordenador para registar e editar turmas e alunos">
+      <path class="edge optional permission" d="M178 194V252"/>
+      <text class="permission-label" x="190" y="227">regista e edita</text>
+
+      <path class="edge optional permission" d="M52 160H27V465H604V446"/>
+      <text class="permission-label" x="316" y="456" text-anchor="middle">regista e edita</text>
+    </g>
+  </g>
+
+  <line class="separator" x1="52" y1="479" x2="1156" y2="479"/>
+
+  <g aria-label="Testemunhas e intervenientes após o MVP">
+    <text class="section" x="52" y="514">Testemunhas e intervenientes</text>
+    <text class="subtitle" x="52" y="535">Pós-MVP · RF13</text>
+
+    <g aria-label="Relações do pós-MVP">
+      <path class="edge" d="M304 588H478"/>
+      <text class="relationship" x="391" y="576" text-anchor="middle">inclui</text>
+      <text class="cardinality" x="316" y="607">1</text>
+      <text class="cardinality" x="466" y="607" text-anchor="end">0..N</text>
+
+      <path class="edge" d="M730 588H904"/>
+      <text class="relationship" x="817" y="576" text-anchor="middle">pode prestar</text>
+      <text class="cardinality" x="742" y="607">1</text>
+      <text class="cardinality" x="892" y="607" text-anchor="end">0..N</text>
+
+      <path class="edge optional" d="M304 688H604V618"/>
+      <text class="relationship" x="458" y="676" text-anchor="middle">pode identificar</text>
+      <text class="cardinality" x="316" y="707">0..1</text>
+      <text class="cardinality" x="616" y="637">0..N</text>
+    </g>
+
+    <g aria-label="Entidades da extensão e referências ao MVP">
+      <rect class="card reference" x="52" y="550" width="252" height="68" rx="12"/>
+      <text class="entity" x="68" y="578">Ocorrência</text>
+      <text class="detail" x="68" y="601">Entidade do MVP</text>
+
+      <rect class="card extension" x="478" y="550" width="252" height="68" rx="12"/>
+      <text class="entity" x="494" y="578">Pessoa na ocorrência</text>
+      <text class="detail" x="494" y="601">Testemunha ou interveniente</text>
+
+      <rect class="card extension" x="904" y="550" width="252" height="68" rx="12"/>
+      <text class="entity" x="920" y="578">Depoimento</text>
+      <text class="detail" x="920" y="601">Declaração da pessoa</text>
+
+      <rect class="card reference" x="52" y="654" width="252" height="68" rx="12"/>
+      <text class="entity" x="68" y="682">Aluno</text>
+      <text class="detail" x="68" y="705">Entidade do MVP</text>
+    </g>
+
+    <text class="detail" x="52" y="746">A pessoa é identificada pela ficha do aluno ou pelo nome.</text>
+  </g>
+
+  <text class="legend" x="52" y="779">1 · exactamente um    |    0..1 · zero ou um    |    0..N · zero ou vários</text>
+  <path class="edge optional permission" d="M660 774H700"/>
+  <text class="permission-label" x="712" y="779">Acções do coordenador</text>
+</svg>
