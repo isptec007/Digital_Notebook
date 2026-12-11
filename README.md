@@ -33,20 +33,37 @@ Digital_Notebook/
 
 ## Documentação técnica
 
-O backend usa AdonisJS 7, TypeScript e Lucid com PostgreSQL 17. A autenticação, os perfis, as turmas, os alunos, as ocorrências, as medidas e o histórico serão implementados nas tarefas do MVP.
+### Tecnologias
+
+#### Frontend
+
+| Tecnologia | Versão/uso no projecto |
+|---|---|
+| Next.js | 16.4.6 — framework React e roteamento da aplicação |
+| React | 19.3.0 — construção da interface |
+| TypeScript | 5 — tipagem estática |
+| Tailwind CSS | 4.3.3 — estilos e layout |
+| pnpm | 12.16.1 — gestão de dependências |
+| ESLint | 9 — análise estática do código |
+
+O frontend está localizado em `src/front/`. Os ficheiros de configuração e as páginas da aplicação usam a estrutura App Router do Next.js.
+
+#### Backend
+
+O backend do MVP usa AdonisJS 7, TypeScript e Lucid com PostgreSQL 17. Disponibiliza autenticação, turmas, alunos, ocorrências, medidas e histórico. As rotas estão em `src/backend/start/routes.ts`, sob `/api/v1`; `src/backend/openapi.yaml` é a fonte do contrato servido em YAML e JSON. [Implementação do backend do MVP](docs/backend-mvp.md)
 
 ### Executar com Docker
 
-Instala o Docker com o plugin Compose. Usa Compose 2.32 ou superior se quiseres activar o modo de desenvolvimento com `--watch`. Na primeira execução, o Docker descarrega as imagens e as dependências.
+Instala o Docker com o plugin Compose. Usa Compose 2.32 ou superior para activar o modo de desenvolvimento com `--watch`. Na primeira execução, o Docker descarrega as imagens e as dependências.
 
-Na raiz do repositório, cria o ficheiro de configuração e gera uma chave local com o Ace.
+Na raiz do repositório, cria o ficheiro de configuração e gera uma chave local:
 
 ```bash
 cp .env.example .env
 docker compose run --build --rm --no-deps backend node ace generate:key --show
 ```
 
-Cola o valor apresentado em `APP_KEY` no `.env` da raiz e arranca os serviços.
+Cola o valor apresentado em `APP_KEY` no `.env` da raiz e arranca os serviços:
 
 ```bash
 docker compose up --build --wait
@@ -59,13 +76,11 @@ docker compose up --build --wait
 | Especificação OpenAPI | [http://localhost:3333/openapi.json](http://localhost:3333/openapi.json) |
 | PostgreSQL | `localhost:5435` |
 
+O Compose aplica as migrações antes de iniciar o backend. `docker compose down` pára os serviços e mantém os dados no volume `postgres_data`. O MVP tem uma migração por tabela; quem ainda usa uma base local descartável com o histórico anterior pode recriá-la para adoptar as novas migrações. [Migrações e volume local](docs/backend-mvp.md#migrações-e-volume-local)
+
+Se uma porta local estiver ocupada, ajusta `BACKEND_PORT`, `FRONTEND_PORT` ou `POSTGRES_PORT` no `.env` da raiz. Se já tiveres um volume PostgreSQL deste projecto, indica no `.env` o utilizador, a base e a palavra-passe usados na sua criação.
+
 Para trabalhar apenas no backend, usa `docker compose up --build --wait backend`. Para sincronizar alterações no código do backend durante o desenvolvimento, usa `docker compose up --build --watch backend`.
-
-O Compose espera pelo PostgreSQL e o backend aplica as migrações antes de iniciar o servidor. `docker compose down` pára os serviços e mantém os dados no volume `postgres_data`.
-
-O MVP tem uma migração por tabela. Quem ainda usa uma base local descartável com o histórico anterior pode recriá-la para adoptar as novas migrações. [Migrações e volume local](docs/backend-mvp.md#migrações-e-volume-local)
-
-Se uma porta local estiver ocupada, ajusta `BACKEND_PORT`, `FRONTEND_PORT` ou `POSTGRES_PORT` no `.env` da raiz e volta a subir os serviços com `--build`. Se já tiveres um volume PostgreSQL deste projecto, indica no `.env` o utilizador, a base e a palavra-passe usados na sua criação.
 
 ```bash
 docker compose ps
@@ -74,7 +89,7 @@ docker compose exec backend node ace migration:status
 docker compose exec backend node ace migration:run
 ```
 
-O último comando aplica novas migrações durante o desenvolvimento. Se estiveres a usar o modo `--watch`, copia para o repositório o esquema gerado pelo Lucid depois de aplicar uma migração nova.
+O último comando aplica novas migrações durante o desenvolvimento. Se estiveres a usar o modo `--watch`, copia para o repositório o esquema gerado pelo Lucid depois de aplicar uma migração nova:
 
 ```bash
 docker compose cp backend:/app/database/schema.ts ./src/backend/database/schema.ts
@@ -82,7 +97,7 @@ docker compose cp backend:/app/database/schema.ts ./src/backend/database/schema.
 
 ### Executar o backend fora do Docker
 
-Com Node.js 24 e npm 11 ou superior, podes manter apenas o PostgreSQL no Docker. Cria o `.env` da raiz como indicado acima para iniciar o PostgreSQL. A chave desta execução fica em `src/backend/.env`.
+Com Node.js 24 e npm 11 ou superior, podes manter apenas o PostgreSQL no Docker. Cria o `.env` da raiz como indicado acima. A chave desta execução fica em `src/backend/.env`.
 
 ```bash
 docker compose up --wait postgres
@@ -96,13 +111,76 @@ npm run dev
 
 Se alteraste as credenciais ou a porta publicada do PostgreSQL no `.env` da raiz, replica esses valores em `src/backend/.env`.
 
-### Rotas e documentação
+Usa `SWAGGER_ENABLED=false` para desactivar as rotas de documentação. O Swagger fica desactivado por omissão quando `NODE_ENV=production`.
 
-As rotas do MVP estão em `src/backend/start/routes.ts`, sob `/api/v1`. O ficheiro `src/backend/openapi.yaml` é a fonte do contrato servido em YAML e JSON. Usa `SWAGGER_ENABLED=false` para desactivar as rotas de documentação. [Implementação do backend do MVP](docs/backend-mvp.md)
+O estágio `production` do Dockerfile do backend gera a imagem compilada com `docker build -t digital-notebook-backend ./src/backend`. Nesse ambiente, indica `HOST=0.0.0.0` e os restantes valores de execução com base em `src/backend/.env.example`. Aplica as migrações no ambiente de destino com `node ace migration:run --force` antes de iniciar o servidor.
 
-O estágio `production` do Dockerfile do backend gera a imagem compilada com `docker build -t digital-notebook-backend ./src/backend`. Nesse ambiente, indica `HOST=0.0.0.0` e os restantes valores de execução com base em `src/backend/.env.example`. Aplica as migrações no ambiente de destino com `node ace migration:run --force` antes de iniciar o servidor. O Swagger fica desactivado por omissão quando `NODE_ENV=production`.
+### Pré-requisitos
 
-Referências oficiais do ambiente e da documentação da API. [AdonisJS](https://docs.adonisjs.com/deployment), [Lucid](https://lucid.adonisjs.com/docs/configuration), [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/) e [Swagger UI](https://swagger.io/docs/open-source-tools/swagger-ui/usage/installation/).
+Todos os membros devem instalar:
+
+- Git
+- Node.js 20.9 ou superior
+- pnpm 12.16.1
+
+O pnpm pode ser activado com Corepack:
+
+```bash
+corepack enable
+corepack prepare pnpm@12.16.1 --activate
+```
+
+Verifique a instalação:
+
+```bash
+node --version
+pnpm --version
+git --version
+```
+
+### Execução local
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/isptec007/Digital_Notebook.git
+cd Digital_Notebook
+```
+
+2. Instale as dependências do frontend:
+
+```bash
+cd src/front
+pnpm install --frozen-lockfile
+```
+
+O comando `--frozen-lockfile` usa exactamente as versões registradas em `pnpm-lock.yaml`.
+
+3. Inicie o servidor de desenvolvimento:
+
+```bash
+pnpm dev
+```
+
+4. Abra `http://localhost:3000` no navegador.
+
+O servidor recarrega automaticamente quando os ficheiros são alterados.
+
+### Comandos do frontend
+
+Execute estes comandos dentro da pasta `src/front`:
+
+| Comando | Finalidade |
+|---|---|
+| `pnpm install --frozen-lockfile` | Instalar as dependências registadas no lockfile |
+| `pnpm dev` | Executar a aplicação em modo desenvolvimento |
+| `pnpm lint` | Verificar erros e problemas de estilo |
+| `pnpm build` | Gerar e validar a versão de produção |
+| `pnpm start` | Executar localmente a versão já compilada |
+
+### Configuração de ambiente
+
+O frontend não exige variáveis de ambiente para iniciar. Para executar os serviços com Docker, cria o `.env` da raiz com base em `.env.example`. Não devem ser submetidos ao Git ficheiros locais de ambiente, segredos ou credenciais.
 
 ## Manual do utilizador
 
