@@ -20,6 +20,16 @@
 - [T18 — Validar a responsividade e acessibilidade](https://github.com/isptec007/Digital_Notebook/issues/20)
 - [T17 — Implementar histórico individual do aluno](https://github.com/isptec007/Digital_Notebook/issues/19)
 
+| Issue concluída | Data de início | Data de conclusão | Cycle Time |
+|---|---|---|---|
+| T21 | [Preencher] | [Preencher] | [Preencher] |
+| T15 | [Preencher] | [Preencher] | [Preencher] |
+| T16 | [Preencher] | [Preencher] | [Preencher] |
+| T20 | [Preencher] | [Preencher] | [Preencher] |
+| T19 | [Preencher] | [Preencher] | [Preencher] |
+| T18 | [Preencher] | [Preencher] | [Preencher] |
+| T17 | [Preencher] | [Preencher] | [Preencher] |
+
 ### Decisões do Grupo
 
 - Priorizar a conclusão das funcionalidades de registo, consulta e edição de medidas aplicadas.
