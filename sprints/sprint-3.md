@@ -23,6 +23,15 @@
 - T13 — Associar vários alunos a uma ocorrência
 - T14 — Implementar consulta e edição de ocorrências
 
+| Issue concluída | Data | Data | Cycle Time |
+|---|---|---|---|
+| T05  |27 de novembro|5 de dezembro | 8 dias|
+| T06  | 27 de novembro| 5 de dezembro | 8 dias|
+| T07  | 27 de novembro| 5 de dezembro | 8 dias|
+| T08  | 27 de novembro| 5 de dezembro | 8 dias|
+
+
+
 ### Decisões do Grupo
 
 - Priorizar a criação dos protótipos das interfaces e a estrutura de navegação do sistema.
