@@ -10,6 +10,8 @@ criar os modulos autenticação, turmas, alunos e ocorrências
 - T03 — Configurar a estrutura inicial da aplicação
 - T04 — Criar o modelo de dados do MVP
 - T05 — Criar o protótipo da interface
+
+
 | Issue concluída | Data | Data | Cycle Time |
 |---|---|---|---|
 | T03 |27 de novembro|1 de dezembro |4 dias|
