@@ -1,0 +1,43 @@
+
+Responsável: Delfina  
+Função: Product Owner  
+Equipa: Arquimedes, Delfina, Evandro e Gustavo  
+Período: 28/11/2026 a 01/12/2026
+
+1. Objectivo individual
+
+Acompanhar a transformação dos requisitos em componentes da aplicação, contribuindo para a definição dos módulos de autenticação, turmas, alunos e ocorrências.
+
+2. Actividades desenvolvidas
+
+ Dia 1 — 28/11/2026
+Participei nas discussões sobre a estrutura inicial da aplicação e acompanhei a organização dos módulos que fariam parte do MVP.
+
+Dia 2 — 29/11/2026
+Participei nas discussões sobre o modelo de dados, contribuindo para a reflexão sobre as informações necessárias para o registo e acompanhamento dos alunos, turmas e ocorrências.
+
+Dia 3 — 30/11/2026
+Participei na discussão sobre o protótipo da interface, acompanhando a organização das telas e a forma como as funcionalidades deveriam ser apresentadas ao utilizador.
+
+Dia 4 — 01/12/2026
+Acompanhei a evolução das actividades da equipa e as decisões relacionadas com a estrutura da aplicação e o ambiente de desenvolvimento.
+
+3. Contribuição como Product Owner
+
+Contribuí para a discussão e clarificação dos requisitos funcionais, procurando assegurar que o modelo de dados e o protótipo da interface estivessem alinhados com as necessidades do coordenador de turno.
+
+4. Impedimentos
+
+A falta de um computador pessoal continuou a limitar a minha participação directa nas actividades práticas de desenvolvimento.
+
+5. Sprint Review
+
+A equipa conseguiu configurar o ambiente base da aplicação através do Docker. Contudo, o objectivo da sprint foi parcialmente alcançado, ficando algumas actividades por concluir.
+
+6. Sprint Retrospective
+
+O que funcionou bem:** A configuração do ambiente Docker e a identificação dos problemas de comunicação.
+
+O que precisa melhorar:** A colaboração entre os membros, a distribuição das tarefas e o alinhamento entre o desenvolvimento das APIs e o desenho das interfaces.
+
+Plano de melhoria:** Acompanhar melhor a evolução das tarefas, contribuir para a clarificação dos requisitos e reforçar a comunicação entre os membros.
