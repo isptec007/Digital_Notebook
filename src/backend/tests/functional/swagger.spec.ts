@@ -48,8 +48,6 @@ test.group('Documentação da API', () => {
     assert.equal(document.openapi, '3.0.3')
     assert.deepEqual(document.servers, [{ url: '/api/v1' }])
     assert.property(document.paths ?? {}, '/ocorrencias/{id}/medidas')
-
-    const sampleSignup = await client.post('/api/v1/auth/signup')
-    sampleSignup.assertStatus(404)
+    assert.property(document.paths ?? {}, '/auth/signup')
   })
 })

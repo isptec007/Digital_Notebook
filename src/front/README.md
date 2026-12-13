@@ -12,7 +12,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre `http://localhost:3000` e entra com uma conta do backend. O servidor do frontend usa `API_BACKEND_URL` para comunicar com o AdonisJS. Por omissão, usa `http://127.0.0.1:3333`. [Configuração com Docker e contas de teste](../../docs/implementacao/integracao-frontend-api.md)
+Abre `http://localhost:3000` para ver a página pública. Usa uma conta do backend ou cria uma conta de coordenador com um convite. A visão geral fica em `/painel`. O servidor do frontend usa `API_BACKEND_URL` para comunicar com o AdonisJS. Por omissão, usa `http://127.0.0.1:3333`. [Configuração com Docker e contas de teste](../../docs/implementacao/integracao-frontend-api.md)
 
 ## Organização
 

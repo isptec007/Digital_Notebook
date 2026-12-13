@@ -72,3 +72,12 @@ export const loginValidator = vine.compile(
     password: vine.string().minLength(1),
   })
 )
+
+export const signupValidator = vine.compile(
+  vine.object({
+    nome: vine.string().trim().minLength(2).maxLength(255),
+    email: vine.string().trim().email().maxLength(254),
+    password: vine.string().minLength(12).maxLength(128),
+    codigo_convite: vine.string().trim().minLength(1).maxLength(128),
+  })
+)

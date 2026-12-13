@@ -1,7 +1,9 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
+import { safeEqual } from '@adonisjs/core/helpers'
 import User from '#models/user'
-import { loginValidator } from '#validators/mvp'
+import env from '#start/env'
+import { loginValidator, signupValidator } from '#validators/mvp'
 
 /** Expõe apenas os dados públicos da conta autenticada. */
 function dadosDoUtilizador(user: User) {
@@ -16,6 +18,41 @@ function dadosDoUtilizador(user: User) {
 }
 
 export default class AuthController {
+  /** Cria uma conta de coordenador após confirmar o convite da instituição. */
+  async signup({ request, response }: HttpContext) {
+    const {
+      nome,
+      email: emailInformado,
+      password,
+      codigo_convite: convite,
+    } = await request.validateUsing(signupValidator)
+    const codigo = env.get('COORDINATOR_SIGNUP_CODE')?.release()
+    if (!codigo || codigo.length < 24) {
+      return response.forbidden({ message: 'O registo de coordenadores está indisponível.' })
+    }
+
+    if (!safeEqual(codigo, convite)) {
+      return response.forbidden({
+        message: 'Código de convite inválido. Confirma-o com a instituição.',
+      })
+    }
+
+    const email = emailInformado.toLowerCase()
+    const existente = await User.query().whereRaw('lower(email) = ?', [email]).first()
+    if (existente) {
+      return response.conflict({ message: 'Este e-mail já está associado a uma conta.' })
+    }
+
+    const user = await User.create({
+      fullName: nome,
+      email,
+      password,
+      userType: 'COORDENADOR',
+      status: 'ACTIVE',
+    })
+    return response.created({ user: dadosDoUtilizador(user) })
+  }
+
   /** Valida as credenciais e emite um token para uma conta autorizada. */
   async login({ request, response, auth }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)

@@ -19,6 +19,7 @@ if (env.get('SWAGGER_ENABLED', env.get('NODE_ENV') !== 'production')) {
 router
   .group(() => {
     router.post('/auth/login', [AuthController, 'login'])
+    router.post('/auth/signup', [AuthController, 'signup'])
     router.post('/auth/logout', [AuthController, 'logout']).use(middleware.auth())
     router.get('/auth/me', [AuthController, 'me']).use(middleware.auth())
 

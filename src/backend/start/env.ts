@@ -23,6 +23,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   APP_URL: Env.schema.string({ format: 'url', tld: false }),
   CORS_ORIGIN: Env.schema.string.optional(),
   SWAGGER_ENABLED: Env.schema.boolean.optional(),
+  COORDINATOR_SIGNUP_CODE: Env.schema.secret.optional(),
 
   // Session
   SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),

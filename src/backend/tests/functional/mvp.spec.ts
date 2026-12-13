@@ -1,3 +1,4 @@
+import { Secret } from '@adonisjs/core/helpers'
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import db from '@adonisjs/lucid/services/db'
@@ -5,6 +6,7 @@ import Aluno from '#models/aluno'
 import Turma from '#models/turma'
 import User from '#models/user'
 import MvpSeeder from '#database/seeders/mvp_seeder'
+import env from '#start/env'
 
 const password = 'palavra-passe-de-teste'
 
@@ -32,6 +34,60 @@ function dadosDaResposta<T = { id: number }>(response: { body(): unknown }): T {
 
 test.group('Fluxo do MVP em PostgreSQL', (group) => {
   group.each.setup(() => testUtils.db().wrapInGlobalTransaction())
+
+  test('regista apenas coordenadores com convite e aceita a nova conta no login', async ({
+    client,
+    assert,
+  }) => {
+    const original = env.get('COORDINATOR_SIGNUP_CODE')
+    const originalEnv = process.env.COORDINATOR_SIGNUP_CODE
+    const convite = 'lukaya-japa-convite-ficticio-2026'
+    const ficha = {
+      nome: 'Coordenadora Convidada',
+      email: 'CONVIDADA@example.test',
+      password: 'palavra-passe-convidada',
+      codigo_convite: convite,
+      user_type: 'ADMIN',
+    }
+    try {
+      env.set('COORDINATOR_SIGNUP_CODE', undefined)
+      delete process.env.COORDINATOR_SIGNUP_CODE
+      const indisponivel = await client.post('/api/v1/auth/signup').json(ficha)
+      indisponivel.assertStatus(403)
+
+      env.set('COORDINATOR_SIGNUP_CODE', new Secret(convite))
+      const recusado = await client
+        .post('/api/v1/auth/signup')
+        .json({ ...ficha, codigo_convite: 'outro' })
+      recusado.assertStatus(403)
+      assert.isNull(await User.findBy('email', ficha.email.toLowerCase()))
+
+      const registo = await client.post('/api/v1/auth/signup').json(ficha)
+      registo.assertStatus(201)
+      registo.assertBodyContains({
+        user: { email: ficha.email.toLowerCase(), tipo: 'COORDENADOR' },
+      })
+      assert.notProperty(registo.body(), 'token')
+      assert.notProperty(registo.body().user, 'password')
+
+      const duplicado = await client
+        .post('/api/v1/auth/signup')
+        .json({ ...ficha, email: ficha.email.toLowerCase() })
+      duplicado.assertStatus(409)
+
+      const login = await client.post('/api/v1/auth/login').json({
+        email: ficha.email.toLowerCase(),
+        password: ficha.password,
+      })
+      login.assertStatus(200)
+      const turmas = await client.get('/api/v1/turmas').bearerToken(login.body().token)
+      turmas.assertStatus(200)
+    } finally {
+      env.set('COORDINATOR_SIGNUP_CODE', original)
+      if (originalEnv === undefined) delete process.env.COORDINATOR_SIGNUP_CODE
+      else process.env.COORDINATOR_SIGNUP_CODE = originalEnv
+    }
+  })
 
   test('autentica as contas de demonstração após executar o seeder novamente', async ({
     client,

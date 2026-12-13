@@ -16,23 +16,9 @@ import {
 import { api, ApiError, sessaoExpirada, useApi } from "@/lib/api";
 import type { Perfil } from "@/lib/contratos";
 import { ApiStatus, FormError } from "./ui";
+import { Brand } from "./brand";
 import { navItems, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-
-/** Identifica a Caderneta na navegação e na página de login. */
-export function Brand({ href = "/" }: { href?: string }) {
-  return (
-    <Link href={href} className="inline-flex w-fit items-center gap-3 rounded-md">
-      <span className="grid size-10 place-items-center rounded-[11px] bg-primary text-white">
-        <BookOpenCheck className="size-5" aria-hidden="true" />
-      </span>
-      <span>
-        <span className="block text-[20px] leading-5 font-bold tracking-[-0.055em]">Lukaya</span>
-        <span className="mt-1 block text-[12px] text-muted-foreground">Caderneta Digital</span>
-      </span>
-    </Link>
-  );
-}
 
 /** Renderiza o mesmo menu no computador e no painel móvel. */
 function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
@@ -171,7 +157,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </a>
       <aside className="fixed inset-y-0 left-0 hidden w-61 flex-col overflow-y-auto border-r bg-background px-4 pt-7 pb-5 lg:flex">
         <div className="px-2">
-          <Brand />
+          <Brand href={routes.painel} />
         </div>
         {coordinator && (
           <>
@@ -203,7 +189,10 @@ export function Shell({ children }: { children: ReactNode }) {
                 <SheetTitle className="sr-only">Navegação</SheetTitle>
                 <SheetDescription className="sr-only">Módulos da Caderneta Digital</SheetDescription>
                 <SheetClose asChild>
-                  <Link href="/" className="mb-7 flex w-fit items-center gap-2 font-semibold">
+                  <Link
+                    href={routes.painel}
+                    className="mb-7 flex w-fit items-center gap-2 font-semibold"
+                  >
                     <BookOpenCheck aria-hidden="true" className="size-5 text-primary" /> Lukaya
                   </Link>
                 </SheetClose>

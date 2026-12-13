@@ -33,6 +33,7 @@ services:
       SESSION_DRIVER: cookie
       SWAGGER_ENABLED: "${SWAGGER_ENABLED:-true}"
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:${FRONTEND_PORT:-3000}}
+      COORDINATOR_SIGNUP_CODE: ${COORDINATOR_SIGNUP_CODE:-}
       DB_HOST: postgres
       DB_PORT: 5432
       DB_USER: ${DB_USER:-digital_notebook}

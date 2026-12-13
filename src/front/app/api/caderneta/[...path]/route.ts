@@ -5,7 +5,7 @@ const sessionMaxAge = 30 * 24 * 60 * 60;
 const headers = { "Cache-Control": "no-store" };
 const paths = {
   GET: /^(?:auth\/me|visao-geral|turmas(?:\/\d+)?|alunos(?:\/\d+(?:\/historico)?)?|ocorrencias(?:\/\d+(?:\/medidas)?)?)$/,
-  POST: /^(?:auth\/(?:login|logout)|turmas|alunos|ocorrencias(?:\/\d+\/medidas)?)$/,
+  POST: /^(?:auth\/(?:login|signup|logout)|turmas|alunos|ocorrencias(?:\/\d+\/medidas)?)$/,
   PUT: /^(?:turmas\/\d+|alunos\/\d+|ocorrencias\/\d+(?:\/medidas\/\d+)?)$/,
 };
 type Method = keyof typeof paths;
@@ -36,12 +36,13 @@ async function forward(request: NextRequest, context: Context, method: Method) {
   if (method !== "GET" && !sameOrigin(request)) return error("Origem do pedido inválida.", 403);
 
   const login = path === "auth/login";
+  const publicAuth = login || path === "auth/signup";
   const logout = path === "auth/logout";
   const token = request.cookies.get(sessionCookie)?.value;
-  if (!login && !token) return error("Inicia sessão para continuar.", 401);
+  if (!publicAuth && !token) return error("Inicia sessão para continuar.", 401);
 
   const upstreamHeaders = new Headers({ Accept: "application/json" });
-  if (token && !login) upstreamHeaders.set("Authorization", "Bearer " + token);
+  if (token && !publicAuth) upstreamHeaders.set("Authorization", "Bearer " + token);
   let body: string | undefined;
   if (method !== "GET" && !logout) {
     if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json")
@@ -88,7 +89,7 @@ async function forward(request: NextRequest, context: Context, method: Method) {
     headers: { ...headers, "Content-Type": upstream.headers.get("content-type") ?? "application/json" },
   });
   if (
-    !login &&
+    !publicAuth &&
     (upstream.status === 401 ||
       (path === "auth/me" && upstream.status === 403) ||
       (logout && (upstream.ok || upstream.status === 403)))

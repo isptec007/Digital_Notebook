@@ -121,7 +121,7 @@ test("regista ocorrências e medidas e conserva a turma histórica após uma tra
   });
   expect(first.status()).toBe(201);
   const firstId = (await first.json()).id;
-  await page.goto("/");
+  await page.goto("/painel");
   await page.getByRole("link", { name: "Nova ocorrência" }).click();
   const modal = page.getByRole("dialog");
   await modal.getByLabel("Título").fill(title);
@@ -172,7 +172,7 @@ test("regista ocorrências e medidas e conserva a turma histórica após uma tra
 test("navega por teclado no menu móvel e mantém as páginas dentro do ecrã", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await login(page);
-  await page.goto("/");
+  await page.goto("/painel");
   await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Saltar para o conteúdo" })).toBeFocused();
@@ -208,7 +208,9 @@ test("verifica as regras de acessibilidade com axe nas telas integradas", async 
   const first = await alunoDemo(page, "ALU-2026-001");
   const paths = [
     "/auth/login",
+    "/auth/signup",
     "/",
+    "/painel",
     "/gestao-de-turmas",
     "/gestao-de-alunos",
     "/gestao-de-ocorrencias-escolares",
@@ -229,4 +231,43 @@ test("verifica as regras de acessibilidade com axe nas telas integradas", async 
   await expect(page.getByRole("dialog")).toBeVisible();
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(result.violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("abre a página pública e permite ao coordenador convidado criar conta e entrar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Acompanha cada aluno");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole("link", { name: "Ver funcionalidades" }).click();
+  await expect(page).toHaveURL(/#funcionalidades$/);
+  await expect(page.getByRole("heading", { name: "O essencial da coordenação" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Criar conta" }).first().click();
+  await expect(page.getByRole("heading", { name: "Criar conta" })).toBeVisible();
+
+  const email = "signup-" + randomUUID().slice(0, 8) + "@example.test";
+  const password = "caderneta-senha-teste";
+  await page.getByLabel("Nome completo").fill("Coordenadora de teste");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Código de convite").fill("convite-invalido");
+  await page.getByLabel("Palavra-passe", { exact: true }).fill(password);
+  await page.getByLabel("Confirmar palavra-passe").fill("palavra-passe-diferente");
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("não coincidem");
+  await page.getByLabel("Confirmar palavra-passe").fill(password);
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Código de convite inválido");
+  await page
+    .getByLabel("Código de convite")
+    .fill(process.env.TEST_SIGNUP_CODE || "lukaya-e2e-convite-ficticio-2026");
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page.getByRole("heading", { name: "Conta criada" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Iniciar sessão" }).click();
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Palavra-passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL(/\/painel$/);
+  await expect(page.getByRole("heading", { name: "Visão geral" })).toBeVisible();
 });

@@ -14,9 +14,13 @@ test.group('Rotas da API', () => {
     }
   })
 
-  test('rejeita login incompleto e mantém o cadastro público fora do MVP', async ({ client }) => {
+  test('rejeita login e inscrição incompletos e mantém as contas fora de um CRUD público', async ({
+    client,
+  }) => {
     const login = await client.post('/api/v1/auth/login')
     login.assertStatus(422)
+    const signup = await client.post('/api/v1/auth/signup')
+    signup.assertStatus(422)
     const cadastro = await client.post('/api/v1/users').json({})
     cadastro.assertStatus(404)
   })

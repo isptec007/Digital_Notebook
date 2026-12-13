@@ -7,12 +7,12 @@ O backend usa os modelos Lucid da Caderneta e valida os pedidos com VineJS. O co
 | Área | Rotas sob `/api/v1` |
 |---|---|
 | Visão geral | `GET /visao-geral` |
-| Sessão | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Sessão | `POST /auth/signup`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
 | Turmas e alunos | `GET/POST /turmas`, `GET/PUT /turmas/{id}`, `GET/POST /alunos`, `GET/PUT /alunos/{id}` |
 | Ocorrências | `GET/POST /ocorrencias`, `GET/PUT /ocorrencias/{id}` |
 | Medidas e histórico | `GET/POST /ocorrencias/{id}/medidas`, `PUT /ocorrencias/{id}/medidas/{medida_id}`, `GET /alunos/{id}/historico` |
 
-Os módulos académicos exigem um coordenador activo. Para experimentar o fluxo no ambiente local, executa o seeder fictício.
+Os módulos académicos exigem um coordenador activo. A inscrição de coordenadores usa um convite configurado pela instituição. [Configuração da inscrição](implementacao/integracao-frontend-api.md#inscrição-de-coordenadores) Para experimentar o fluxo no ambiente local, executa o seeder fictício.
 
 ```bash
 docker compose exec backend node ace db:seed --files database/seeders/mvp_seeder.ts

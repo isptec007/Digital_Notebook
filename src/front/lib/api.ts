@@ -40,6 +40,7 @@ export async function api<T>(
   const validation = {
     email: "Indica um e-mail válido.",
     password: "Indica a palavra-passe.",
+    codigo_convite: "Indica o código de convite da instituição.",
     nome: "Confere o nome.",
     codigo: "Confere o código da turma.",
     ano_lectivo: "Confere o ano lectivo.",
@@ -56,11 +57,13 @@ export async function api<T>(
   const message =
     path === "/auth/login" && (status === 400 || status === 401)
       ? "O e-mail ou a palavra-passe está incorrecto, ou a conta está inactiva."
-      : status === 422 && field
-        ? Object.hasOwn(validation, field)
-          ? validation[field]
-          : "Confere os dados indicados e tenta novamente."
-        : (data?.message ?? fallback);
+      : status === 422 && path === "/auth/signup" && field === "password"
+        ? "A palavra-passe deve ter entre 12 e 128 caracteres."
+        : status === 422 && field
+          ? Object.hasOwn(validation, field)
+            ? validation[field]
+            : "Confere os dados indicados e tenta novamente."
+          : (data?.message ?? fallback);
   throw new ApiError(status, message);
 }
 

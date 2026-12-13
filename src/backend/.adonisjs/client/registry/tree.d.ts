@@ -9,6 +9,7 @@ export interface ApiDefinition {
   }
   auth: {
     login: typeof routes['auth.login']
+    signup: typeof routes['auth.signup']
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }

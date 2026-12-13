@@ -32,6 +32,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.signup': {
+    methods: ["POST"],
+    pattern: '/api/v1/auth/signup',
+    tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"signup"]],
+    types: placeholder as Registry['auth.signup']['types'],
+  },
   'auth.logout': {
     methods: ["POST"],
     pattern: '/api/v1/auth/logout',
