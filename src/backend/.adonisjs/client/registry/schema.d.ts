@@ -86,6 +86,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/auth_controller').default['me']>>>
     }
   }
+  'visao_geral.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/visao-geral'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/visao_geral_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/visao_geral_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/visao_geral_controller').default['show']>>>
+    }
+  }
   'turmas.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/turmas'

@@ -6,29 +6,35 @@ import { ArrowRight, BookOpen, ClipboardCheck, ClipboardList, UserRound } from "
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
+  ApiStatus,
   Empty,
   IconTile,
+  PageControls,
   PageHeading,
   Panel,
   PanelHeading,
   SearchField,
 } from "@/components/caderneta/ui";
-import { formatDate, matches, recent, useCaderneta } from "@/lib/caderneta";
+import { formatDate } from "@/lib/formatacao";
+import { queryPath, useApi, usePesquisa, validId } from "@/lib/api";
+import type { Aluno, HistoricoAluno, Pagina } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Reúne as ocorrências e as medidas pertencentes ao aluno seleccionado. */
 export default function Historico() {
-  const { alunos, turmas, ocorrencias, medidas } = useCaderneta();
   const params = useSearchParams();
   const [query, setQuery] = useState("");
   const alunoId = params.get("aluno");
-  const aluno = alunos.find((item) => String(item.id) === alunoId);
-  const turma = turmas.find((item) => item.id === aluno?.turma_id);
-  const found = alunos.filter((item) => matches(query, item.nome, item.numero_processo));
-  const history = recent(
-    ocorrencias.filter((item) => item.alunos.some((envolvido) => envolvido.aluno_id === aluno?.id)),
+  const [page, setPage] = useState(1);
+  const search = usePesquisa(query);
+  const lista = useApi<Pagina<Aluno>>(queryPath("/alunos", { pesquisa: search, pagina: page }));
+  const historico = useApi<HistoricoAluno>(
+    validId(alunoId) ? "/alunos/" + alunoId + "/historico" : null,
   );
-  const individual = medidas.filter((item) => item.aluno_id === aluno?.id);
+  const aluno = historico.data?.aluno;
+  const found = lista.data?.data ?? [];
+  const history = historico.data?.envolvimentos ?? [];
+  const count = history.reduce((total, item) => total + item.medidas.length, 0);
 
   return (
     <>
@@ -43,10 +49,15 @@ export default function Historico() {
             <SearchField
               label="Pesquisar nome ou número de processo"
               value={query}
-              onChange={setQuery}
+              onChange={(value) => {
+                setQuery(value);
+                setPage(1);
+              }}
             />
           </div>
-          {found.length ? (
+          {lista.loading || lista.error ? (
+            <ApiStatus request={lista} />
+          ) : found.length ? (
             <ul className="max-h-72 divide-y overflow-y-auto border-t xl:max-h-[460px]">
               {found.map((item) => (
                 <li key={item.id}>
@@ -74,21 +85,30 @@ export default function Historico() {
               description="Confere o nome ou o número de processo."
               action={
                 query && (
-                  <Button variant="outline" onClick={() => setQuery("")}>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setQuery("");
+                      setPage(1);
+                    }}
+                  >
                     Limpar pesquisa
                   </Button>
                 )
               }
             />
           )}
+          {lista.data && <PageControls meta={lista.data.meta} onPage={setPage} label="alunos" />}
         </Panel>
 
-        {aluno ? (
+        {historico.loading || (historico.error && historico.error.status !== 404) ? (
+          <ApiStatus request={historico} />
+        ) : aluno ? (
           <div className="grid min-w-0 gap-5">
             <Panel>
               <PanelHeading
                 title={aluno.nome}
-                description={aluno.numero_processo + " · Turma actual " + turma?.nome}
+                description={aluno.numero_processo + " · Turma actual " + aluno.turma.nome}
                 action={
                   <Button asChild variant="outline">
                     <Link href={routes.alunos + "?id=" + aluno.id}>
@@ -101,76 +121,67 @@ export default function Historico() {
             <Panel>
               <PanelHeading
                 title="Registos cronológicos"
-                description={
-                  history.length + " ocorrência(s) · " + individual.length + " medida(s) individual(is)"
-                }
+                description={history.length + " ocorrência(s) · " + count + " medida(s) individual(is)"}
               />
               {history.length ? (
                 <ol className="divide-y border-t">
-                  {history.map((item) => {
-                    const measures = individual
-                      .filter((medida) => medida.ocorrencia_id === item.id)
-                      .toSorted((a, b) => b.data_decisao.localeCompare(a.data_decisao));
-                    const turmaHistorica = turmas.find(
-                      (group) =>
-                        group.id ===
-                        item.alunos.find((envolvido) => envolvido.aluno_id === aluno.id)
-                          ?.turma_id_na_ocorrencia,
-                    );
-                    return (
-                      <li key={item.id} className="grid gap-3 px-5 py-4 sm:px-6">
-                        <div className="flex items-start gap-3">
-                          <IconTile icon={ClipboardList} accent />
-                          <div className="min-w-0 grow">
-                            <p className="text-xs text-muted-foreground">
-                              {formatDate(item.ocorrida_em, true)}
-                            </p>
-                            <Link
-                              href={routes.ocorrencias + "?id=" + item.id}
-                              className="mt-0.5 inline-block rounded-sm text-sm font-semibold underline decoration-transparent underline-offset-4 hover:decoration-current"
-                            >
-                              {item.titulo}
-                            </Link>
-                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                              {item.local} · Turma à data do facto {turmaHistorica?.nome}
-                            </p>
+                  {history.map(
+                    ({ ocorrencia: item, medidas: measures, turmaNaOcorrencia: turmaHistorica }) => {
+                      return (
+                        <li key={item.id} className="grid gap-3 px-5 py-4 sm:px-6">
+                          <div className="flex items-start gap-3">
+                            <IconTile icon={ClipboardList} accent />
+                            <div className="min-w-0 grow">
+                              <p className="text-xs text-muted-foreground">
+                                {formatDate(item.ocorrida_em, true)}
+                              </p>
+                              <Link
+                                href={routes.ocorrencias + "?id=" + item.id}
+                                className="mt-0.5 inline-block rounded-sm text-sm font-semibold underline decoration-transparent underline-offset-4 hover:decoration-current"
+                              >
+                                {item.titulo}
+                              </Link>
+                              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                {item.local} · Turma à data do facto {turmaHistorica?.nome}
+                              </p>
+                            </div>
+                            <Button variant="ghost" size="icon" asChild>
+                              <Link
+                                href={routes.ocorrencias + "?id=" + item.id}
+                                aria-label={"Consultar ocorrência " + item.titulo}
+                              >
+                                <ArrowRight aria-hidden="true" />
+                              </Link>
+                            </Button>
                           </div>
-                          <Button variant="ghost" size="icon" asChild>
-                            <Link
-                              href={routes.ocorrencias + "?id=" + item.id}
-                              aria-label={"Consultar ocorrência " + item.titulo}
-                            >
-                              <ArrowRight aria-hidden="true" />
-                            </Link>
-                          </Button>
-                        </div>
-                        {measures.length ? (
-                          <ul className="grid gap-3 rounded-lg bg-muted p-3 sm:ml-13">
-                            {measures.map((medida) => (
-                              <li key={medida.id} className="flex items-start gap-2">
-                                <ClipboardCheck
-                                  className="mt-0.5 size-4 shrink-0 text-accent-foreground"
-                                  aria-hidden="true"
-                                />
-                                <div>
-                                  <p className="text-xs font-medium text-muted-foreground">
-                                    Medida · {formatDate(medida.data_decisao)}
-                                  </p>
-                                  <p className="mt-1 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
-                                    {medida.descricao}
-                                  </p>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-xs text-muted-foreground sm:ml-13">
-                            Sem medidas para este aluno nesta ocorrência.
-                          </p>
-                        )}
-                      </li>
-                    );
-                  })}
+                          {measures.length ? (
+                            <ul className="grid gap-3 rounded-lg bg-muted p-3 sm:ml-13">
+                              {measures.map((medida) => (
+                                <li key={medida.id} className="flex items-start gap-2">
+                                  <ClipboardCheck
+                                    className="mt-0.5 size-4 shrink-0 text-accent-foreground"
+                                    aria-hidden="true"
+                                  />
+                                  <div>
+                                    <p className="text-xs font-medium text-muted-foreground">
+                                      Medida · {formatDate(medida.data_decisao)}
+                                    </p>
+                                    <p className="mt-1 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
+                                      {medida.descricao}
+                                    </p>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs text-muted-foreground sm:ml-13">
+                              Sem medidas para este aluno nesta ocorrência.
+                            </p>
+                          )}
+                        </li>
+                      );
+                    },
+                  )}
                 </ol>
               ) : (
                 <Empty

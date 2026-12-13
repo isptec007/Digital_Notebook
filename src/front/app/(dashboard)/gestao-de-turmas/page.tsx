@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  ApiStatus,
   Empty,
   Feedback,
   Field,
@@ -19,21 +20,23 @@ import {
   SearchField,
   textField,
 } from "@/components/caderneta/ui";
-import { matches, nextId, updateCaderneta, useCaderneta } from "@/lib/caderneta";
-import type { Turma } from "@/lib/demo-data";
+import { api, ApiError, useApi } from "@/lib/api";
+import { matches } from "@/lib/formatacao";
+import type { TurmaListado } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Lista turmas e liga cada uma aos seus alunos. */
 export default function Turmas() {
-  const { turmas, alunos } = useCaderneta();
+  const request = useApi<TurmaListado[]>("/turmas");
+  const turmas = request.data ?? [];
   const [query, setQuery] = useState("");
-  const [editing, setEditing] = useState<Turma | "nova" | null>(null);
+  const [editing, setEditing] = useState<TurmaListado | "nova" | null>(null);
   const [message, setMessage] = useState("");
   const turma = editing && editing !== "nova" ? editing : null;
   const filtered = turmas.filter((item) => matches(query, item.codigo, item.nome, item.ano_lectivo));
 
   /** Guarda a turma após confirmar os dados e a unicidade do código. */
-  function save(data: FormData) {
+  async function save(data: FormData) {
     const fields = {
       nome: textField(data, "nome"),
       codigo: textField(data, "codigo"),
@@ -41,14 +44,17 @@ export default function Turmas() {
     };
     if (!fields.nome || !fields.codigo || !fields.ano_lectivo)
       return "Preenche o nome, o código e o ano lectivo.";
-    if (turmas.some((item) => item.id !== turma?.id && item.codigo === fields.codigo))
-      return "Já existe uma turma com este código. Introduz um código diferente.";
-    updateCaderneta((current) => ({
-      ...current,
-      turmas: turma
-        ? current.turmas.map((item) => (item.id === turma.id ? { ...item, ...fields } : item))
-        : [...current.turmas, { id: nextId(current.turmas), ...fields }],
-    }));
+    try {
+      await api(turma ? "/turmas/" + turma.id : "/turmas", {
+        method: turma ? "PUT" : "POST",
+        body: fields,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409)
+        return "Já existe uma turma com este código. Introduz um código diferente.";
+      throw error;
+    }
+    request.reload();
     setQuery("");
     setMessage(turma ? "Turma actualizada." : "Turma cadastrada.");
   }
@@ -76,7 +82,9 @@ export default function Turmas() {
         <div className="max-w-lg px-5 pb-5 sm:px-6">
           <SearchField label="Pesquisar nome, código ou ano lectivo" value={query} onChange={setQuery} />
         </div>
-        {filtered.length ? (
+        {request.loading || request.error ? (
+          <ApiStatus request={request} />
+        ) : filtered.length ? (
           <Table className="border-t">
             <TableHeader>
               <TableRow className="bg-muted/70">
@@ -96,7 +104,7 @@ export default function Turmas() {
             </TableHeader>
             <TableBody>
               {filtered.map((item) => {
-                const count = alunos.filter((aluno) => aluno.turma_id === item.id).length;
+                const count = item.total_alunos;
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="py-2.5 pl-5 sm:pl-6">
@@ -163,7 +171,7 @@ export default function Turmas() {
             }
           />
         )}
-        <Results count={filtered.length} singular="turma" plural="turmas" />
+        {request.data && <Results count={filtered.length} singular="turma" plural="turmas" />}
       </Panel>
       {editing && (
         <FormModal

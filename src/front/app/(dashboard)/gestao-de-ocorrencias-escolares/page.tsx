@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  ApiStatus,
   BackLink,
   Empty,
   Feedback,
@@ -24,18 +25,20 @@ import {
   PageHeading,
   Panel,
   PanelHeading,
-  Results,
+  PageControls,
   SearchField,
   TurmaSelect,
 } from "@/components/caderneta/ui";
 import { OcorrenciaForm } from "@/components/caderneta/ocorrencia-form";
-import { formatDate, localDateTime, matches, recent, useCaderneta } from "@/lib/caderneta";
+import { formatDate } from "@/lib/formatacao";
+import { queryPath, useApi, usePesquisa, validId } from "@/lib/api";
+import type { OcorrenciaDetalhe, OcorrenciaListada, Pagina, Turma } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Lista ocorrências, apresenta os detalhes e inicia o seu registo ou edição. */
 export default function Ocorrencias() {
-  const data = useCaderneta();
-  const { ocorrencias, alunos, turmas, medidas } = data;
+  const turmasRequest = useApi<Turma[]>("/turmas");
+  const turmas = turmasRequest.data ?? [];
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
@@ -45,14 +48,21 @@ export default function Ocorrencias() {
   const [dateFilter, setDateFilter] = useState("");
   const [editing, setEditing] = useState<"nova" | "editar" | null>(null);
   const [message, setMessage] = useState("");
-  const ocorrencia = ocorrencias.find((item) => String(item.id) === id);
-  const filtered = recent(ocorrencias).filter(
-    (item) =>
-      matches(query, item.titulo) &&
-      (!turmaFilter ||
-        item.alunos.some((aluno) => String(aluno.turma_id_na_ocorrencia) === turmaFilter)) &&
-      (!dateFilter || localDateTime(item.ocorrida_em).startsWith(dateFilter)),
+  const [page, setPage] = useState(1);
+  const search = usePesquisa(query);
+  const lista = useApi<Pagina<OcorrenciaListada>>(
+    id
+      ? null
+      : queryPath("/ocorrencias", {
+          pesquisa: search,
+          turma_id: turmaFilter,
+          data: dateFilter,
+          pagina: page,
+        }),
   );
+  const detalhe = useApi<OcorrenciaDetalhe>(validId(id) ? "/ocorrencias/" + id : null);
+  const ocorrencia = detalhe.data;
+  const filtered = lista.data?.data ?? [];
 
   /** Fecha o registo e remove o atalho da barra de endereço quando aplicável. */
   function close() {
@@ -65,9 +75,11 @@ export default function Ocorrencias() {
     setQuery("");
     setTurmaFilter("");
     setDateFilter("");
+    setPage(1);
   }
 
-  const medidasDaOcorrencia = medidas.filter((item) => item.ocorrencia_id === ocorrencia?.id);
+  const totalMedidas =
+    ocorrencia?.envolvidos.reduce((total, item) => total + item.medidas.length, 0) ?? 0;
 
   return (
     <>
@@ -107,14 +119,14 @@ export default function Ocorrencias() {
         }
       />
       <Feedback message={message} />
+      {turmasRequest.error && <ApiStatus request={turmasRequest} />}
       {id ? (
-        ocorrencia ? (
+        detalhe.loading || (detalhe.error && detalhe.error.status !== 404) ? (
+          <ApiStatus request={detalhe} />
+        ) : ocorrencia ? (
           <>
             <Panel>
-              <PanelHeading
-                title="Dados da ocorrência"
-                action={<MeasureBadge count={medidasDaOcorrencia.length} />}
-              />
+              <PanelHeading title="Dados da ocorrência" action={<MeasureBadge count={totalMedidas} />} />
               <dl className="grid gap-4 border-t px-5 pt-5 sm:grid-cols-3 sm:px-6">
                 <div>
                   <dt className="text-sm text-muted-foreground">Data e hora</dt>
@@ -129,7 +141,7 @@ export default function Ocorrencias() {
                 </div>
                 <div>
                   <dt className="text-sm text-muted-foreground">Registada por</dt>
-                  <dd className="mt-1 text-sm font-medium">{ocorrencia.autor}</dd>
+                  <dd className="mt-1 text-sm font-medium">{ocorrencia.autor.nome ?? "—"}</dd>
                 </div>
               </dl>
               <div className="px-5 py-5 sm:px-6">
@@ -145,16 +157,16 @@ export default function Ocorrencias() {
                 action={
                   <Button asChild variant="outline">
                     <Link href={routes.medidas + "?ocorrencia=" + ocorrencia.id}>
-                      <ClipboardCheck aria-hidden="true" /> Ver medidas ({medidasDaOcorrencia.length})
+                      <ClipboardCheck aria-hidden="true" /> Ver medidas ({totalMedidas})
                     </Link>
                   </Button>
                 }
               />
-              {ocorrencia.alunos.length ? (
+              {ocorrencia.envolvidos.length ? (
                 <ul className="divide-y border-t">
-                  {ocorrencia.alunos.map((item) => {
-                    const aluno = alunos.find((student) => student.id === item.aluno_id);
-                    const turma = turmas.find((group) => group.id === item.turma_id_na_ocorrencia);
+                  {ocorrencia.envolvidos.map((item) => {
+                    const aluno = item.aluno;
+                    const turma = item.turmaNaOcorrencia;
                     return (
                       <li key={item.aluno_id}>
                         <Link
@@ -196,13 +208,23 @@ export default function Ocorrencias() {
         <Panel>
           <PanelHeading title="Registos de ocorrências" />
           <div className="grid gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 xl:grid-cols-[minmax(0,1fr)_200px_180px]">
-            <SearchField label="Pesquisar pelo título" value={query} onChange={setQuery} />
+            <SearchField
+              label="Pesquisar pelo título"
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
+                setPage(1);
+              }}
+            />
             <TurmaSelect
               turmas={turmas}
               aria-label="Filtrar por turma à data do facto"
               placeholder="Todas as turmas"
               value={turmaFilter}
-              onChange={(event) => setTurmaFilter(event.target.value)}
+              onChange={(event) => {
+                setTurmaFilter(event.target.value);
+                setPage(1);
+              }}
               className="h-11 text-sm"
             />
             <Input
@@ -210,10 +232,15 @@ export default function Ocorrencias() {
               aria-label="Filtrar por data"
               className="h-11 text-sm"
               value={dateFilter}
-              onChange={(event) => setDateFilter(event.target.value)}
+              onChange={(event) => {
+                setDateFilter(event.target.value);
+                setPage(1);
+              }}
             />
           </div>
-          {filtered.length ? (
+          {lista.loading || lista.error ? (
+            <ApiStatus request={lista} />
+          ) : filtered.length ? (
             <Table className="border-t">
               <TableHeader>
                 <TableRow className="bg-muted/70">
@@ -254,11 +281,9 @@ export default function Ocorrencias() {
                     <TableCell className="hidden md:table-cell">
                       {formatDate(item.ocorrida_em, true)}
                     </TableCell>
-                    <TableCell className="hidden lg:table-cell">{item.alunos.length}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{item.total_envolvidos}</TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      <MeasureBadge
-                        count={medidas.filter((medida) => medida.ocorrencia_id === item.id).length}
-                      />
+                      <MeasureBadge count={Number(item.tem_medidas)} />
                     </TableCell>
                     <TableCell className="pr-3 text-right sm:pr-6">
                       <Button variant="ghost" size="icon" asChild>
@@ -289,16 +314,18 @@ export default function Ocorrencias() {
               }
             />
           )}
-          <Results count={filtered.length} singular="ocorrência" plural="ocorrências" />
+          {lista.data && <PageControls meta={lista.data.meta} onPage={setPage} label="ocorrências" />}
         </Panel>
       )}
-      {(editing || createFromLink) && (
+      {((editing === "editar" && ocorrencia) || editing === "nova" || createFromLink) && (
         <OcorrenciaForm
           ocorrencia={editing === "editar" ? ocorrencia : undefined}
-          data={data}
+          turmas={turmas}
           onClose={close}
           onSaved={() => {
             clear();
+            if (editing === "editar") detalhe.reload();
+            else lista.reload();
             setMessage(editing === "editar" ? "Ocorrência actualizada." : "Ocorrência registada.");
           }}
         />

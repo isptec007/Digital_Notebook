@@ -76,12 +76,10 @@ services:
   frontend:
     build:
       context: ./src/front
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-3333}
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-3333}
+      API_BACKEND_URL: http://backend:3333
     healthcheck:
       test:
         - CMD

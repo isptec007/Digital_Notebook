@@ -9,4 +9,5 @@ export const controllers = {
   Medidas: () => import('#controllers/medidas_controller'),
   Ocorrencias: () => import('#controllers/ocorrencias_controller'),
   Turmas: () => import('#controllers/turmas_controller'),
+  VisaoGeral: () => import('#controllers/visao_geral_controller'),
 }

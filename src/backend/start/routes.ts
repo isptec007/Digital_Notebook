@@ -7,6 +7,7 @@ const TurmasController = () => import('#controllers/turmas_controller')
 const AlunosController = () => import('#controllers/alunos_controller')
 const OcorrenciasController = () => import('#controllers/ocorrencias_controller')
 const MedidasController = () => import('#controllers/medidas_controller')
+const VisaoGeralController = () => import('#controllers/visao_geral_controller')
 
 router.where('id', router.matchers.number())
 router.where('medida_id', router.matchers.number())
@@ -23,6 +24,7 @@ router
 
     router
       .group(() => {
+        router.get('/visao-geral', [VisaoGeralController, 'show'])
         router.resource('turmas', TurmasController).only(['index', 'store', 'show', 'update'])
         router.get('/alunos/:id/historico', [AlunosController, 'historico'])
         router.resource('alunos', AlunosController).only(['index', 'store', 'show', 'update'])

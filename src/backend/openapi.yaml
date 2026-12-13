@@ -50,12 +50,36 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Utilizador' }
         '401': { $ref: '#/components/responses/SemSessao' }
+  /visao-geral:
+    get:
+      summary: Consultar totais e ocorrências recentes
+      responses:
+        '200':
+          description: Indicadores da Caderneta e até quatro ocorrências recentes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totais:
+                    type: object
+                    properties:
+                      turmas: { type: integer }
+                      alunos: { type: integer }
+                      ocorrencias: { type: integer }
+                      medidas: { type: integer }
+                  ano_lectivo: { type: string, nullable: true }
+                  ocorrencias_recentes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Ocorrencia' }
+        '401': { $ref: '#/components/responses/SemSessao' }
+        '403': { $ref: '#/components/responses/SemPermissao' }
   /turmas:
     get:
       summary: Listar turmas
       responses:
         '200':
-          description: Turmas por código
+          description: Turmas por código com os totais de alunos
           content:
             application/json:
               schema:
@@ -173,7 +197,7 @@ paths:
         - $ref: '#/components/parameters/Pagina'
         - $ref: '#/components/parameters/PorPagina'
       responses:
-        '200': { description: Lista paginada de ocorrências }
+        '200': { description: Lista paginada de ocorrências com total de envolvidos e indicação de medidas }
         '401': { $ref: '#/components/responses/SemSessao' }
         '403': { $ref: '#/components/responses/SemPermissao' }
     post:
@@ -315,6 +339,7 @@ components:
         - type: object
           properties:
             id: { type: integer }
+            total_alunos: { type: integer }
     DadosAluno:
       type: object
       required: [nome, numero_processo, turma_id]
@@ -359,6 +384,12 @@ components:
         descricao: { type: string }
         criada_por_id: { type: integer }
         criada_em: { type: string, format: date-time }
+        total_envolvidos: { type: integer }
+        tem_medidas: { type: boolean }
+        autor:
+          type: object
+          properties:
+            nome: { type: string, nullable: true }
         envolvidos:
           type: array
           items: { $ref: '#/components/schemas/Envolvimento' }
@@ -369,6 +400,9 @@ components:
         ocorrencia_id: { type: integer }
         aluno_id: { type: integer }
         turma_id_na_ocorrencia: { type: integer }
+        aluno: { $ref: '#/components/schemas/Aluno' }
+        ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
+        turmaNaOcorrencia: { $ref: '#/components/schemas/Turma' }
         medidas:
           type: array
           items: { $ref: '#/components/schemas/Medida' }
@@ -385,3 +419,4 @@ components:
           properties:
             id: { type: integer }
             ocorrencia_aluno_id: { type: integer }
+            envolvimento: { $ref: '#/components/schemas/Envolvimento' }

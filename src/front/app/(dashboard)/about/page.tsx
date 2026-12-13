@@ -1,12 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { PageHeading, Panel, PanelHeading, QuickLink } from "@/components/caderneta/ui";
-import { Button } from "@/components/ui/button";
 import { BookOpen, ClipboardList, GraduationCap } from "lucide-react";
 import { routes } from "@/lib/routes";
 
-/** Explica os percursos principais e onde ficam os dados de demonstração. */
+/** Explica os percursos principais da coordenação. */
 export default function Ajuda() {
   return (
     <>
@@ -35,17 +33,6 @@ export default function Ajuda() {
             title="Consultar um aluno"
             description="Pesquisa por nome ou número de processo para ver as ocorrências e as medidas desse aluno."
           />
-        </div>
-      </Panel>
-      <Panel>
-        <PanelHeading
-          title="Modo demonstração"
-          description="Os registos são fictícios. As alterações ficam guardadas neste navegador."
-        />
-        <div className="px-5 pb-5 sm:px-6">
-          <Button asChild variant="outline">
-            <Link href={routes.login}>Abrir o login</Link>
-          </Button>
         </div>
       </Panel>
     </>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  ApiStatus,
   Empty,
   IconTile,
   MeasureBadge,
@@ -22,22 +23,33 @@ import {
   PanelHeading,
   QuickLink,
 } from "@/components/caderneta/ui";
-import { formatDate, recent, useCaderneta } from "@/lib/caderneta";
+import { formatDate } from "@/lib/formatacao";
+import { useApi } from "@/lib/api";
+import type { VisaoGeral } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Resume os dados da Caderneta e oferece atalhos para os fluxos principais. */
 export default function Dashboard() {
-  const { turmas, alunos, ocorrencias, medidas } = useCaderneta();
+  const request = useApi<VisaoGeral>("/visao-geral");
+  const indicadores = request.data?.totais;
+  const ocorrencias = request.data?.ocorrencias_recentes ?? [];
   const indicators = [
-    { label: "Turmas", value: turmas.length, icon: GraduationCap, href: routes.turmas },
-    { label: "Alunos", value: alunos.length, icon: Users, href: routes.alunos },
-    { label: "Ocorrências", value: ocorrencias.length, icon: ClipboardList, href: routes.ocorrencias },
-    { label: "Medidas registadas", value: medidas.length, icon: ClipboardCheck, href: routes.medidas },
+    { label: "Turmas", value: indicadores?.turmas, icon: GraduationCap, href: routes.turmas },
+    { label: "Alunos", value: indicadores?.alunos, icon: Users, href: routes.alunos },
+    {
+      label: "Ocorrências",
+      value: indicadores?.ocorrencias,
+      icon: ClipboardList,
+      href: routes.ocorrencias,
+    },
+    {
+      label: "Medidas registadas",
+      value: indicadores?.medidas,
+      icon: ClipboardCheck,
+      href: routes.medidas,
+    },
   ];
-  const anoLectivo = turmas
-    .map((turma) => turma.ano_lectivo)
-    .sort()
-    .at(-1);
+  const anoLectivo = request.data?.ano_lectivo;
 
   return (
     <>
@@ -70,7 +82,7 @@ export default function Dashboard() {
             </p>
           )}
           <h2 className="max-w-[15ch] text-[28px] leading-[1.08] font-semibold tracking-[-0.055em] text-foreground sm:text-[40px]">
-            Olá, coordenadora.
+            Área de coordenação.
           </h2>
           <p className="mt-3 max-w-[33ch] text-sm leading-relaxed text-accent-foreground">
             Consulta as últimas ocorrências e dá seguimento aos registos do turno.
@@ -78,6 +90,7 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <ApiStatus request={request} />
       <section
         aria-label="Indicadores da Caderneta"
         className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
@@ -96,7 +109,7 @@ export default function Dashboard() {
               />
             </div>
             <p className="text-[28px] leading-none font-semibold tracking-[-0.06em] tabular-nums">
-              {value}
+              {value ?? "—"}
             </p>
             <p className="mt-2 text-sm font-medium text-muted-foreground">{label}</p>
           </Link>
@@ -118,39 +131,35 @@ export default function Dashboard() {
           />
           {ocorrencias.length ? (
             <ul className="divide-y border-t">
-              {recent(ocorrencias)
-                .slice(0, 4)
-                .map((ocorrencia) => (
-                  <li key={ocorrencia.id}>
-                    <Link
-                      href={routes.ocorrencias + "?id=" + ocorrencia.id}
-                      className="flex items-center gap-3 px-5 py-3 outline-offset-[-3px] hover:bg-muted sm:px-6"
-                    >
-                      <IconTile icon={ClipboardList} />
-                      <div className="min-w-0 grow">
-                        <p className="text-sm font-semibold">{ocorrencia.titulo}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {ocorrencia.local} · {formatDate(ocorrencia.ocorrida_em)}
-                        </p>
-                      </div>
-                      <span className="hidden sm:inline">
-                        <MeasureBadge
-                          count={
-                            medidas.filter((medida) => medida.ocorrencia_id === ocorrencia.id).length
-                          }
-                        />
-                      </span>
-                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    </Link>
-                  </li>
-                ))}
+              {ocorrencias.map((ocorrencia) => (
+                <li key={ocorrencia.id}>
+                  <Link
+                    href={routes.ocorrencias + "?id=" + ocorrencia.id}
+                    className="flex items-center gap-3 px-5 py-3 outline-offset-[-3px] hover:bg-muted sm:px-6"
+                  >
+                    <IconTile icon={ClipboardList} />
+                    <div className="min-w-0 grow">
+                      <p className="text-sm font-semibold">{ocorrencia.titulo}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {ocorrencia.local} · {formatDate(ocorrencia.ocorrida_em)}
+                      </p>
+                    </div>
+                    <span className="hidden sm:inline">
+                      <MeasureBadge count={Number(ocorrencia.tem_medidas)} />
+                    </span>
+                    <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           ) : (
-            <Empty
-              icon={ClipboardList}
-              title="Sem ocorrências"
-              description="Os novos registos aparecem aqui."
-            />
+            request.data && (
+              <Empty
+                icon={ClipboardList}
+                title="Sem ocorrências"
+                description="Os novos registos aparecem aqui."
+              />
+            )
           )}
         </Panel>
 

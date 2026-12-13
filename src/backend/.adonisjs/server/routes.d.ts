@@ -10,6 +10,7 @@ export type ScannedRoutes = {
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
+    'visao_geral.show': { paramsTuple?: []; params?: {} }
     'turmas.index': { paramsTuple?: []; params?: {} }
     'turmas.store': { paramsTuple?: []; params?: {} }
     'turmas.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -32,6 +33,7 @@ export type ScannedRoutes = {
     'docs.openapi_yaml': { paramsTuple?: []; params?: {} }
     'docs.ui': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
+    'visao_geral.show': { paramsTuple?: []; params?: {} }
     'turmas.index': { paramsTuple?: []; params?: {} }
     'turmas.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'alunos.historico': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -46,6 +48,7 @@ export type ScannedRoutes = {
     'docs.openapi_yaml': { paramsTuple?: []; params?: {} }
     'docs.ui': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
+    'visao_geral.show': { paramsTuple?: []; params?: {} }
     'turmas.index': { paramsTuple?: []; params?: {} }
     'turmas.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'alunos.historico': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -19,7 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
-import type { Turma } from "@/lib/demo-data";
+import type { ApiError } from "@/lib/api";
+import type { Pagina, Turma } from "@/lib/contratos";
 
 /** Identifica o módulo e destaca a sua acção principal. */
 export function PageHeading({
@@ -270,26 +271,33 @@ export function FormModal({
   description: string;
   submit?: string;
   onClose: () => void;
-  onSave: (data: FormData) => string | void;
+  onSave: (data: FormData) => Promise<string | void>;
   children: ReactNode;
 }) {
   const [error, setError] = useState("");
   const previousFocus = useRef<HTMLElement | null>(null);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
 
   /** Valida os registos antes de fechar e mantém os valores caso aconteça um erro. */
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    setPending(true);
+    setError("");
     try {
-      const message = onSave(new FormData(event.currentTarget));
+      const message = await onSave(new FormData(event.currentTarget));
       if (message) {
         setError(message);
         return;
       }
       onClose();
-    } catch {
-      setError(
-        "Não foi possível guardar. Verifica se o armazenamento do navegador está disponível e tenta novamente.",
-      );
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Não foi possível guardar. Tenta novamente.");
+    } finally {
+      submitting.current = false;
+      setPending(false);
     }
   }
 
@@ -297,11 +305,12 @@ export function FormModal({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open && !submitting.current) onClose();
       }}
     >
       <DialogContent
         className="rounded-2xl sm:max-w-xl"
+        showCloseButton={!pending}
         onOpenAutoFocus={() => {
           previousFocus.current = document.activeElement as HTMLElement;
         }}
@@ -321,11 +330,13 @@ export function FormModal({
           {error && <FormError message={error} />}
           <DialogFooter className="mt-2">
             <DialogClose asChild>
-              <Button type="button" variant="outline">
+              <Button type="button" variant="outline" disabled={pending}>
                 Cancelar
               </Button>
             </DialogClose>
-            <Button type="submit">{submit}</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "A guardar…" : submit}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -365,5 +376,76 @@ export function QuickLink({
         aria-hidden="true"
       />
     </Link>
+  );
+}
+
+/** Distingue o carregamento de uma falha e permite repetir consultas recuperáveis. */
+export function ApiStatus({
+  request,
+}: {
+  request: { loading: boolean; error?: ApiError; reload: () => void };
+}) {
+  if (request.loading)
+    return (
+      <p role="status" className="px-5 py-4 text-sm text-muted-foreground">
+        A carregar…
+      </p>
+    );
+  if (!request.error) return null;
+  return (
+    <div className="grid justify-items-start gap-2 px-5 py-4">
+      <FormError message={request.error.message} />
+      {request.error.status >= 500 && (
+        <Button type="button" variant="outline" onClick={request.reload}>
+          Tentar novamente
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Navega pelas páginas devolvidas pela API e anuncia o total de resultados. */
+export function PageControls({
+  meta,
+  onPage,
+  label,
+}: {
+  meta: Pagina<unknown>["meta"];
+  onPage: (page: number) => void;
+  label: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3 sm:px-6">
+      <p role="status" className="text-sm text-muted-foreground">
+        {meta.total} {label}
+      </p>
+      {meta.last_page > 1 && (
+        <nav aria-label={"Páginas de " + label} className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label="Página anterior"
+            disabled={meta.current_page <= 1}
+            onClick={() => onPage(meta.current_page - 1)}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </Button>
+          <span className="text-sm">
+            {meta.current_page} / {meta.last_page}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label="Próxima página"
+            disabled={meta.current_page >= meta.last_page}
+            onClick={() => onPage(meta.current_page + 1)}
+          >
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </nav>
+      )}
+    </div>
   );
 }

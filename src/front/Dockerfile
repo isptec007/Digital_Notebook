@@ -17,8 +17,6 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 
 # Construir a aplicação Next.js
-ARG NEXT_PUBLIC_API_URL=http://localhost:3333
-ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 RUN pnpm build
 
 # Etapa 2: executar o frontend

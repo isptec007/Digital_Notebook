@@ -1,5 +1,4 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
-import hash from '@adonisjs/core/services/hash'
 import User from '#models/user'
 import Turma from '#models/turma'
 import Aluno from '#models/aluno'
@@ -7,11 +6,12 @@ import Aluno from '#models/aluno'
 export default class extends BaseSeeder {
   static environment = ['development', 'test']
 
+  /** Cria dados fictícios e repõe a senha das contas de teste através do modelo User. */
   async run() {
-    const password = await hash.make('demo-notebook-2026')
+    const password = 'demo-notebook-2026'
 
     // Administrador de teste
-    await User.firstOrCreate(
+    await User.updateOrCreate(
       { email: 'admin@example.test' },
       {
         fullName: 'Administrador de teste',
@@ -31,7 +31,7 @@ export default class extends BaseSeeder {
     ]
 
     for (const coordenador of coordenadores) {
-      await User.firstOrCreate(
+      await User.updateOrCreate(
         { email: coordenador.email },
         {
           fullName: coordenador.nome,

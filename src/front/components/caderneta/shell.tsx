@@ -13,8 +13,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { setDemoSession, useDemoSession } from "@/lib/caderneta";
-import { contaDemo } from "@/lib/demo-data";
+import { api, ApiError, sessaoExpirada, useApi } from "@/lib/api";
+import type { Perfil } from "@/lib/contratos";
+import { ApiStatus, FormError } from "./ui";
 import { navItems, routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
@@ -58,39 +59,64 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 }
 
 /** Expõe a saída e a ajuda em ambos os tamanhos de navegação. */
-function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
-  const router = useRouter();
+function SidebarFooter({ profile, onNavigate }: { profile: Perfil; onNavigate?: () => void }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const name = profile.nome || profile.email;
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
 
-  /** Termina a sessão fictícia e devolve o utilizador ao login. */
-  function logout() {
-    setDemoSession(false);
+  /** Revoga a sessão no backend e volta ao login. */
+  async function logout() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } catch (error) {
+      if (!(error instanceof ApiError && (error.status === 401 || error.status === 403))) {
+        setError(error instanceof Error ? error.message : "Não foi possível terminar a sessão.");
+        setPending(false);
+        return;
+      }
+    }
     onNavigate?.();
-    router.replace(routes.login);
+    window.location.replace(routes.login);
   }
 
   return (
     <div className="mt-auto grid gap-3 pt-8">
-      <Button variant="ghost" asChild className="justify-start px-3 text-muted-foreground">
-        <Link href="/about" onClick={onNavigate}>
-          <CircleHelp aria-hidden="true" /> Ajuda
-        </Link>
-      </Button>
+      {profile.tipo === "COORDENADOR" && (
+        <Button variant="ghost" asChild className="justify-start px-3 text-muted-foreground">
+          <Link href="/about" onClick={onNavigate}>
+            <CircleHelp aria-hidden="true" /> Ajuda
+          </Link>
+        </Button>
+      )}
+      {error && <FormError message={error} />}
       <div className="flex items-center gap-3 border-t pt-4">
         <span
           aria-hidden="true"
           className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-accent-foreground"
         >
-          MA
+          {initials}
         </span>
         <span className="min-w-0 grow">
-          <span className="block truncate text-sm font-semibold">{contaDemo.nome}</span>
-          <span className="block text-xs text-muted-foreground">Coordenação de turno</span>
+          <span className="block truncate text-sm font-semibold">{name}</span>
+          <span className="block text-xs text-muted-foreground">
+            {profile.tipo === "ADMIN" ? "Administrador" : "Coordenação de turno"}
+          </span>
         </span>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={logout}
+          disabled={pending}
           aria-label="Terminar sessão"
           title="Terminar sessão"
         >
@@ -105,25 +131,35 @@ function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const active = useDemoSession();
+  const session = useApi<Perfil>("/auth/me");
+  const { data: profile, error, reload } = session;
+  const needsLogin = error?.status === 401 || error?.status === 403;
   const [open, setOpen] = useState(false);
   const current =
     navItems.find((item) => item.href === pathname)?.title ??
     (pathname === "/about" ? "Ajuda" : "Relatórios");
 
   useEffect(() => {
-    if (!active) router.replace(routes.login);
-  }, [active, router]);
+    window.addEventListener(sessaoExpirada, reload);
+    return () => window.removeEventListener(sessaoExpirada, reload);
+  }, [reload]);
 
-  if (!active)
+  useEffect(() => {
+    if (needsLogin) {
+      const next = window.location.pathname + window.location.search;
+      router.replace(routes.login + "?next=" + encodeURIComponent(next));
+    }
+  }, [needsLogin, router]);
+
+  if (!profile) {
     return (
       <main className="p-6">
-        <p role="status">A abrir o início de sessão…</p>
-        <Link href={routes.login} className="underline">
-          Ir para o login
-        </Link>
+        {needsLogin ? <p role="status">A abrir o início de sessão…</p> : <ApiStatus request={session} />}
       </main>
     );
+  }
+
+  const coordinator = profile.tipo === "COORDENADOR";
 
   return (
     <div className="min-h-dvh">
@@ -137,11 +173,15 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="px-2">
           <Brand />
         </div>
-        <p className="mt-11 mb-3 px-3 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-          Área de trabalho
-        </p>
-        <Navigation pathname={pathname} />
-        <SidebarFooter />
+        {coordinator && (
+          <>
+            <p className="mt-11 mb-3 px-3 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              Área de trabalho
+            </p>
+            <Navigation pathname={pathname} />
+          </>
+        )}
+        <SidebarFooter profile={profile} />
       </aside>
 
       <div className="lg:pl-61">
@@ -167,8 +207,8 @@ export function Shell({ children }: { children: ReactNode }) {
                     <BookOpenCheck aria-hidden="true" className="size-5 text-primary" /> Lukaya
                   </Link>
                 </SheetClose>
-                <Navigation pathname={pathname} onNavigate={() => setOpen(false)} />
-                <SidebarFooter onNavigate={() => setOpen(false)} />
+                {coordinator && <Navigation pathname={pathname} onNavigate={() => setOpen(false)} />}
+                <SidebarFooter profile={profile} onNavigate={() => setOpen(false)} />
               </SheetContent>
             </Sheet>
             <div className="flex min-w-0 items-center gap-2 text-sm">
@@ -178,15 +218,9 @@ export function Shell({ children }: { children: ReactNode }) {
                 className="hidden size-3.5 shrink-0 text-muted-foreground sm:block"
                 aria-hidden="true"
               />
-              <span className="truncate font-medium">{current}</span>
+              <span className="truncate font-medium">{coordinator ? current : "A minha conta"}</span>
             </div>
           </div>
-          <Link
-            href="/about"
-            className="shrink-0 rounded-full border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-          >
-            Modo demonstração
-          </Link>
         </header>
 
         <main
@@ -201,7 +235,16 @@ export function Shell({ children }: { children: ReactNode }) {
               </p>
             }
           >
-            {children}
+            {coordinator ? (
+              children
+            ) : (
+              <section>
+                <h1 className="text-2xl font-semibold">A minha conta</h1>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Os módulos académicos estão disponíveis para coordenadores.
+                </p>
+              </section>
+            )}
           </Suspense>
         </main>
       </div>

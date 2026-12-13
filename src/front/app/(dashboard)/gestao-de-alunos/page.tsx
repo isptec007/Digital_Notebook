@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
+  ApiStatus,
   BackLink,
   Empty,
   Feedback,
@@ -17,18 +18,19 @@ import {
   PageHeading,
   Panel,
   PanelHeading,
-  Results,
+  PageControls,
   SearchField,
   TurmaSelect,
   textField,
 } from "@/components/caderneta/ui";
-import { matches, nextId, updateCaderneta, useCaderneta } from "@/lib/caderneta";
-import type { Aluno } from "@/lib/demo-data";
+import { api, ApiError, queryPath, useApi, usePesquisa, validId } from "@/lib/api";
+import type { Aluno, Pagina, Turma } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Pesquisa alunos e mantém a ficha, a edição e o histórico ligados entre si. */
 export default function Alunos() {
-  const { alunos, turmas } = useCaderneta();
+  const turmasRequest = useApi<Turma[]>("/turmas");
+  const turmas = turmasRequest.data ?? [];
   const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
@@ -39,14 +41,16 @@ export default function Alunos() {
   const [editing, setEditing] = useState<Aluno | "novo" | null>(null);
   const [message, setMessage] = useState("");
   const turmaFilter = chosenTurma?.source === turmaParam ? chosenTurma.value : turmaParam;
-  const aluno = alunos.find((item) => String(item.id) === id);
-  const turmaActual = turmas.find((turma) => turma.id === aluno?.turma_id);
-  const editAluno = editing && editing !== "novo" ? editing : null;
-  const filtered = alunos.filter(
-    (item) =>
-      (!turmaFilter || String(item.turma_id) === turmaFilter) &&
-      matches(query, item.nome, item.numero_processo),
+  const [page, setPage] = useState(1);
+  const search = usePesquisa(query);
+  const lista = useApi<Pagina<Aluno>>(
+    id ? null : queryPath("/alunos", { pesquisa: search, turma_id: turmaFilter, pagina: page }),
   );
+  const ficha = useApi<Aluno>(validId(id) ? "/alunos/" + id : null);
+  const aluno = ficha.data;
+  const turmaActual = aluno?.turma;
+  const editAluno = editing && editing !== "novo" ? editing : null;
+  const filtered = lista.data?.data ?? [];
 
   /** Mantém os filtros ao fechar um formulário. */
   function close() {
@@ -59,7 +63,7 @@ export default function Alunos() {
   }
 
   /** Cria ou actualiza a ficha, mantendo o histórico da turma nas ocorrências. */
-  function save(data: FormData) {
+  async function save(data: FormData) {
     const fields = {
       nome: textField(data, "nome"),
       numero_processo: textField(data, "numero_processo"),
@@ -67,16 +71,19 @@ export default function Alunos() {
     };
     if (!fields.nome || !fields.numero_processo || !turmas.some((item) => item.id === fields.turma_id))
       return "Preenche o nome, o número de processo e selecciona uma turma.";
-    if (
-      alunos.some((item) => item.id !== editAluno?.id && item.numero_processo === fields.numero_processo)
-    )
-      return "Este número de processo já pertence a outro aluno. Confere o número e volta a tentar.";
-    updateCaderneta((current) => ({
-      ...current,
-      alunos: editAluno
-        ? current.alunos.map((item) => (item.id === editAluno.id ? { ...item, ...fields } : item))
-        : [...current.alunos, { id: nextId(current.alunos), ...fields }],
-    }));
+    try {
+      await api(editAluno ? "/alunos/" + editAluno.id : "/alunos", {
+        method: editAluno ? "PUT" : "POST",
+        body: fields,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409)
+        return "Este número de processo já pertence a outro aluno. Confere o número e volta a tentar.";
+      throw error;
+    }
+    if (editAluno) ficha.reload();
+    else lista.reload();
+    setPage(1);
     setQuery("");
     setMessage(editAluno ? "Ficha do aluno actualizada." : "Aluno cadastrado.");
   }
@@ -121,9 +128,12 @@ export default function Alunos() {
         }
       />
       <Feedback message={message} />
+      {turmasRequest.error && <ApiStatus request={turmasRequest} />}
       {id ? (
         <Panel>
-          {aluno ? (
+          {ficha.loading || (ficha.error && ficha.error.status !== 404) ? (
+            <ApiStatus request={ficha} />
+          ) : aluno ? (
             <>
               <PanelHeading
                 title="Dados do aluno"
@@ -165,7 +175,10 @@ export default function Alunos() {
             <SearchField
               label="Pesquisar nome ou número de processo"
               value={query}
-              onChange={setQuery}
+              onChange={(value) => {
+                setQuery(value);
+                setPage(1);
+              }}
             />
             <TurmaSelect
               turmas={turmas}
@@ -173,10 +186,15 @@ export default function Alunos() {
               placeholder="Todas as turmas"
               value={turmaFilter}
               className="h-11 text-sm"
-              onChange={(event) => setChosenTurma({ source: turmaParam, value: event.target.value })}
+              onChange={(event) => {
+                setChosenTurma({ source: turmaParam, value: event.target.value });
+                setPage(1);
+              }}
             />
           </div>
-          {filtered.length ? (
+          {lista.loading || lista.error ? (
+            <ApiStatus request={lista} />
+          ) : filtered.length ? (
             <Table className="border-t">
               <TableHeader>
                 <TableRow className="bg-muted/70">
@@ -205,16 +223,13 @@ export default function Alunos() {
                         <div>
                           <p className="font-semibold wrap-anywhere whitespace-normal">{item.nome}</p>
                           <p className="mt-1 text-xs text-muted-foreground sm:hidden">
-                            {item.numero_processo} ·{" "}
-                            {turmas.find((turma) => turma.id === item.turma_id)?.nome}
+                            {item.numero_processo} · {item.turma.nome}
                           </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">{item.numero_processo}</TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      {turmas.find((turma) => turma.id === item.turma_id)?.nome}
-                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{item.turma.nome}</TableCell>
                     <TableCell className="pr-3 text-right sm:pr-6">
                       <Button variant="ghost" size="icon" asChild>
                         <Link
@@ -246,6 +261,7 @@ export default function Alunos() {
                       variant="outline"
                       onClick={() => {
                         setQuery("");
+                        setPage(1);
                         setChosenTurma({ source: turmaParam, value: "" });
                       }}
                     >
@@ -260,10 +276,10 @@ export default function Alunos() {
               }
             />
           )}
-          <Results count={filtered.length} singular="aluno" plural="alunos" />
+          {lista.data && <PageControls meta={lista.data.meta} onPage={setPage} label="alunos" />}
         </Panel>
       )}
-      {(editing || createFromLink) && (
+      {(editing || (createFromLink && turmasRequest.data)) && (
         <FormModal
           title={editAluno ? "Editar aluno" : "Novo aluno"}
           description="Preenche os dados para identificar o aluno e a sua turma actual."

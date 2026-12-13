@@ -1,44 +1,45 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Brand } from "@/components/caderneta/shell";
 import { Field, FormError } from "@/components/caderneta/ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { contaDemo } from "@/lib/demo-data";
-import { setDemoSession } from "@/lib/caderneta";
+import { api } from "@/lib/api";
 import { routes } from "@/lib/routes";
 
-/** Permite entrar com as credenciais fictícias da demonstração. */
+/** Autentica as contas provisionadas no backend. */
 export default function Login() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
 
-  /** Valida a conta de demonstração e abre a página inicial. */
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (email.trim().toLowerCase() !== contaDemo.email || password !== contaDemo.password) {
-      setError(
-        "O e-mail ou a palavra-passe está incorrecto. Confere os dados ou preenche a conta de demonstração.",
-      );
-      return;
-    }
-    setDemoSession(true);
-    router.replace(routes.inicio);
-  }
+  const [pending, setPending] = useState(false);
 
-  /** Preenche a conta fictícia para facilitar a avaliação da interface. */
-  function fillDemo() {
-    setEmail(contaDemo.email);
-    setPassword(contaDemo.password);
+  /** Envia as credenciais e abre a tela solicitada após a sessão ser criada. */
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
     setError("");
-    document.getElementById("login-submit")?.focus();
+    try {
+      await api("/auth/login", {
+        method: "POST",
+        body: { email: email.trim().toLowerCase(), password },
+      });
+      const next = new URLSearchParams(window.location.search).get("next") ?? routes.inicio;
+      const origin = window.location.origin;
+      const target = URL.canParse(next, origin) ? new URL(next, origin) : new URL(routes.inicio, origin);
+      const allowed = target.origin === origin && !/^\/(?:auth|api)(?:\/|$)/.test(target.pathname);
+      window.location.replace(allowed ? target.pathname + target.search : routes.inicio);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Não foi possível iniciar sessão.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -113,18 +114,10 @@ export default function Login() {
               </div>
             </Field>
             {error && <FormError message={error} />}
-            <Button id="login-submit" type="submit" size="lg" className="mt-1 w-full">
-              Entrar <ArrowRight aria-hidden="true" />
+            <Button type="submit" size="lg" className="mt-1 w-full" disabled={pending}>
+              {pending ? "A entrar…" : "Entrar"} <ArrowRight aria-hidden="true" />
             </Button>
           </form>
-          <div className="mt-7 flex flex-col gap-3 rounded-xl border bg-background p-4">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Usa a conta fictícia para explorar os registos de demonstração.
-            </p>
-            <Button type="button" variant="outline" onClick={fillDemo}>
-              Preencher conta de demonstração
-            </Button>
-          </div>
         </div>
       </div>
     </main>

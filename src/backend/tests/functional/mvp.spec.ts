@@ -1,8 +1,10 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
+import db from '@adonisjs/lucid/services/db'
 import Aluno from '#models/aluno'
 import Turma from '#models/turma'
 import User from '#models/user'
+import MvpSeeder from '#database/seeders/mvp_seeder'
 
 const password = 'palavra-passe-de-teste'
 
@@ -30,6 +32,20 @@ function dadosDaResposta<T = { id: number }>(response: { body(): unknown }): T {
 
 test.group('Fluxo do MVP em PostgreSQL', (group) => {
   group.each.setup(() => testUtils.db().wrapInGlobalTransaction())
+
+  test('autentica as contas de demonstração após executar o seeder novamente', async ({
+    client,
+  }) => {
+    const seeder = new MvpSeeder(db.connection())
+    await seeder.run()
+    await seeder.run()
+    const login = await client.post('/api/v1/auth/login').json({
+      email: 'antonio.joaquim@example.test',
+      password: 'demo-notebook-2026',
+    })
+    login.assertStatus(200)
+    login.assertBodyContains({ user: { tipo: 'COORDENADOR' } })
+  })
 
   test('autentica as contas provisionadas e revoga o token ao terminar a sessão', async ({
     client,
@@ -232,7 +248,15 @@ test.group('Fluxo do MVP em PostgreSQL', (group) => {
 
     const detalhe = await client.get(ocorrenciaUrl).bearerToken(token)
     detalhe.assertStatus(200)
+    detalhe.assertBodyContains({ autor: { nome: coordenador.fullName } })
     assert.lengthOf(dadosDaResposta<{ envolvidos: unknown[] }>(detalhe).envolvidos, 2)
+    const resumo = await client.get('/api/v1/visao-geral').bearerToken(token)
+    resumo.assertStatus(200)
+    const { ocorrencias_recentes: ocorrenciasRecentes } = resumo.body()
+    const recente = ocorrenciasRecentes.find(
+      (item: { id: number }) => item.id === dadosDaResposta(registada).id
+    )
+    assert.include(recente, { total_envolvidos: 2, tem_medidas: true })
     const historico = await client.get(`/api/v1/alunos/${alunoId}/historico`).bearerToken(token)
     historico.assertStatus(200)
     const { aluno, envolvimentos } = historico.body()

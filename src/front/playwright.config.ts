@@ -8,6 +8,7 @@ export default defineConfig({
   webServer: {
     command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100",
     url: baseURL,
+    env: { API_BACKEND_URL: process.env.TEST_BACKEND_URL || "http://127.0.0.1:15385" },
     reuseExistingServer: false,
   },
 });

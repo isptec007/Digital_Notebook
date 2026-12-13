@@ -6,6 +6,7 @@ O backend usa os modelos Lucid da Caderneta e valida os pedidos com VineJS. O co
 
 | Área | Rotas sob `/api/v1` |
 |---|---|
+| Visão geral | `GET /visao-geral` |
 | Sessão | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
 | Turmas e alunos | `GET/POST /turmas`, `GET/PUT /turmas/{id}`, `GET/POST /alunos`, `GET/PUT /alunos/{id}` |
 | Ocorrências | `GET/POST /ocorrencias`, `GET/PUT /ocorrencias/{id}` |
@@ -17,7 +18,7 @@ Os módulos académicos exigem um coordenador activo. Para experimentar o fluxo 
 docker compose exec backend node ace db:seed --files database/seeders/mvp_seeder.ts
 ```
 
-As contas `coordenador@example.test` e `admin@example.test` usam a palavra-passe fictícia `demo-notebook-2026`. Consulta os pedidos e respostas no [Swagger local](http://localhost:3333/docs).
+As contas `antonio.joaquim@example.test` e `admin@example.test` usam a palavra-passe fictícia `demo-notebook-2026`. Consulta os pedidos e respostas no [Swagger local](http://localhost:3333/docs).
 
 O coordenador pode registar uma ocorrência com zero ou vários alunos. Ao editar, omitir `alunos` mantém os envolvidos e enviar uma lista substitui as associações que podem ser alteradas. A base bloqueia a remoção de um envolvimento com medidas. Cada aluno pode receber várias medidas nessa ocorrência.
 

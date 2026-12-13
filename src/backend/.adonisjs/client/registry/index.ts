@@ -44,6 +44,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
   },
+  'visao_geral.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/visao-geral',
+    tokens: [[0,"api"],[0,"v1"],[0,"visao-geral"]],
+    types: placeholder as Registry['visao_geral.show']['types'],
+  },
   'turmas.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/turmas',

@@ -9,44 +9,52 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  ApiStatus,
   Empty,
   Feedback,
   Field,
   FormModal,
   IconTile,
+  PageControls,
   PageHeading,
   Panel,
   PanelHeading,
+  SearchField,
   textField,
 } from "@/components/caderneta/ui";
-import { formatDate, nextId, recent, updateCaderneta, useCaderneta } from "@/lib/caderneta";
-import type { Medida } from "@/lib/demo-data";
+import { formatDate } from "@/lib/formatacao";
+import { api, queryPath, useApi, usePesquisa, validId } from "@/lib/api";
+import type { MedidaListada, OcorrenciaDetalhe, OcorrenciaListada, Pagina } from "@/lib/contratos";
 import { routes } from "@/lib/routes";
 
 /** Regista e consulta decisões individuais para os alunos de uma ocorrência. */
 export default function Medidas() {
-  const { ocorrencias, alunos, medidas } = useCaderneta();
   const params = useSearchParams();
   const router = useRouter();
-  const [editing, setEditing] = useState<Medida | "nova" | null>(null);
+  const [editing, setEditing] = useState<MedidaListada | "nova" | null>(null);
   const [message, setMessage] = useState("");
-  const list = recent(ocorrencias);
-  const selection = params.get("ocorrencia") ?? String(list[0]?.id ?? "");
-  const ocorrencia = list.find((item) => String(item.id) === selection);
-  const involved = alunos.filter((aluno) =>
-    ocorrencia?.alunos.some((item) => item.aluno_id === aluno.id),
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const search = usePesquisa(query);
+  const lista = useApi<Pagina<OcorrenciaListada>>(
+    queryPath("/ocorrencias", { pesquisa: search, pagina: page }),
   );
-  const listMedidas = medidas
-    .filter((item) => item.ocorrencia_id === ocorrencia?.id)
-    .toSorted(
-      (first, second) => second.data_decisao.localeCompare(first.data_decisao) || second.id - first.id,
-    );
+  const options = lista.data?.data ?? [];
+  const selection = params.get("ocorrencia");
+  const path = validId(selection) ? "/ocorrencias/" + selection : null;
+  const detalhe = useApi<OcorrenciaDetalhe>(path);
+  const ocorrencia = detalhe.data;
+  const involved = ocorrencia?.envolvidos.map((item) => item.aluno) ?? [];
+  const medidas = useApi<MedidaListada[]>(path && path + "/medidas");
+  const listMedidas = medidas.data ?? [];
+  const selectedOption =
+    ocorrencia && !options.some((item) => item.id === ocorrencia.id) ? ocorrencia : null;
   const medida = editing && editing !== "nova" ? editing : null;
 
   /** Grava a descrição e a data, mantendo o aluno da decisão original nas edições. */
-  function save(data: FormData) {
+  async function save(data: FormData) {
     if (!ocorrencia) return "Selecciona uma ocorrência existente.";
-    const alunoId = medida?.aluno_id ?? Number(data.get("aluno_id"));
+    const alunoId = medida?.envolvimento.aluno_id ?? Number(data.get("aluno_id"));
     const fields = {
       descricao: textField(data, "descricao"),
       data_decisao: textField(data, "data_decisao"),
@@ -55,15 +63,12 @@ export default function Medidas() {
       return "Selecciona um aluno envolvido na ocorrência.";
     if (!fields.descricao || !fields.data_decisao)
       return "Preenche a data da decisão e a descrição da medida.";
-    updateCaderneta((current) => ({
-      ...current,
-      medidas: medida
-        ? current.medidas.map((item) => (item.id === medida.id ? { ...item, ...fields } : item))
-        : [
-            ...current.medidas,
-            { id: nextId(current.medidas), ocorrencia_id: ocorrencia.id, aluno_id: alunoId, ...fields },
-          ],
-    }));
+    const base = "/ocorrencias/" + ocorrencia.id + "/medidas";
+    await api(medida ? base + "/" + medida.id : base, {
+      method: medida ? "PUT" : "POST",
+      body: medida ? fields : { ...fields, aluno_id: alunoId },
+    });
+    medidas.reload();
     setMessage(medida ? "Medida actualizada." : "Medida registada.");
   }
 
@@ -88,6 +93,16 @@ export default function Medidas() {
       <Feedback message={message} />
       <Panel>
         <PanelHeading title="Ocorrência" />
+        <div className="max-w-lg px-5 pb-3 sm:px-6">
+          <SearchField
+            label="Pesquisar ocorrência pelo título"
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+          />
+        </div>
         <div className="flex flex-wrap items-end gap-3 px-5 pb-5 sm:px-6">
           <div className="min-w-0 grow lg:max-w-md">
             <Field id="medida-ocorrencia" label="Seleccionar ocorrência">
@@ -104,7 +119,12 @@ export default function Medidas() {
                 <NativeSelectOption value="" disabled>
                   Selecciona uma ocorrência
                 </NativeSelectOption>
-                {list.map((item) => (
+                {selectedOption && (
+                  <NativeSelectOption value={selectedOption.id}>
+                    {selectedOption.titulo}
+                  </NativeSelectOption>
+                )}
+                {options.map((item) => (
                   <NativeSelectOption key={item.id} value={item.id}>
                     {item.titulo}
                   </NativeSelectOption>
@@ -120,11 +140,17 @@ export default function Medidas() {
             </Button>
           )}
         </div>
+        <ApiStatus request={lista} />
+        {lista.data && <PageControls meta={lista.data.meta} onPage={setPage} label="ocorrências" />}
       </Panel>
 
       <Panel>
         <PanelHeading title="Medidas registadas" description={ocorrencia?.titulo} />
-        {listMedidas.length ? (
+        {detalhe.loading || detalhe.error ? (
+          <ApiStatus request={detalhe} />
+        ) : medidas.loading || medidas.error ? (
+          <ApiStatus request={medidas} />
+        ) : listMedidas.length ? (
           <ul className="divide-y border-t">
             {listMedidas.map((item) => (
               <li className="flex items-start gap-3 px-5 py-4 sm:px-6" key={item.id}>
@@ -132,9 +158,7 @@ export default function Medidas() {
                   <IconTile icon={ClipboardCheck} accent />
                 </span>
                 <div className="min-w-0 grow">
-                  <p className="text-sm font-semibold">
-                    {alunos.find((aluno) => aluno.id === item.aluno_id)?.nome}
-                  </p>
+                  <p className="text-sm font-semibold">{item.envolvimento.aluno.nome}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Decisão de {formatDate(item.data_decisao)}
                   </p>
@@ -173,7 +197,7 @@ export default function Medidas() {
         )}
       </Panel>
 
-      {editing && (
+      {editing && ocorrencia && (
         <FormModal
           title={medida ? "Editar medida" : "Nova medida"}
           description="Regista a decisão e a data em que foi tomada."
@@ -182,7 +206,7 @@ export default function Medidas() {
         >
           {medida ? (
             <p className="rounded-md bg-muted p-3 text-sm">
-              <strong>Aluno</strong> · {alunos.find((item) => item.id === medida.aluno_id)?.nome}
+              <strong>Aluno</strong> · {medida.envolvimento.aluno.nome}
             </p>
           ) : (
             <Field id="medida-aluno" label="Aluno envolvido">
@@ -204,7 +228,7 @@ export default function Medidas() {
               id="medida-data"
               name="data_decisao"
               required
-              defaultValue={medida?.data_decisao}
+              defaultValue={medida?.data_decisao.slice(0, 10)}
             />
           </Field>
           <Field id="medida-descricao" label="Descrição da medida">

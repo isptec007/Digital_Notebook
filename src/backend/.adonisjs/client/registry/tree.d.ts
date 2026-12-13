@@ -12,6 +12,9 @@ export interface ApiDefinition {
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
   }
+  visaoGeral: {
+    show: typeof routes['visao_geral.show']
+  }
   turmas: {
     index: typeof routes['turmas.index']
     store: typeof routes['turmas.store']

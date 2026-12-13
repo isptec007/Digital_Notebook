@@ -5,7 +5,11 @@ import { turmaValidator } from '#validators/mvp'
 export default class TurmasController {
   /** Lista as turmas por código. */
   async index() {
-    return Turma.query().orderBy('codigo')
+    const turmas = await Turma.query().withCount('alunos').orderBy('codigo')
+    return turmas.map((turma) => ({
+      ...turma.serialize(),
+      total_alunos: Number(turma.$extras.alunos_count),
+    }))
   }
 
   /** Regista uma turma com o seu código institucional. */

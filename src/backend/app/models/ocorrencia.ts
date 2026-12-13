@@ -1,4 +1,11 @@
-import { BaseModel, SnakeCaseNamingStrategy, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import {
+  BaseModel,
+  SnakeCaseNamingStrategy,
+  belongsTo,
+  column,
+  computed,
+  hasMany,
+} from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { DateTime } from 'luxon'
 import OcorrenciaAluno from '#models/ocorrencia_aluno'
@@ -34,4 +41,25 @@ export default class Ocorrencia extends BaseModel {
 
   @hasMany(() => OcorrenciaAluno)
   declare envolvidos: HasMany<typeof OcorrenciaAluno>
+
+  /** Acrescenta os indicadores das listas sem carregar fichas individuais. */
+  static queryComContagens() {
+    return this.query()
+      .withCount('envolvidos', (query) => query.as('total_envolvidos'))
+      .withCount('envolvidos', (query) => query.has('medidas').as('envolvidos_com_medidas'))
+  }
+
+  /** Serializa o número de alunos envolvidos quando foi calculado na consulta. */
+  @computed({ serializeAs: 'total_envolvidos' })
+  get totalEnvolvidos() {
+    if (this.$extras.total_envolvidos !== undefined) return Number(this.$extras.total_envolvidos)
+  }
+
+  /** Indica se existe pelo menos uma medida na ocorrência. */
+  @computed({ serializeAs: 'tem_medidas' })
+  get temMedidas() {
+    if (this.$extras.envolvidos_com_medidas !== undefined) {
+      return Number(this.$extras.envolvidos_com_medidas) > 0
+    }
+  }
 }

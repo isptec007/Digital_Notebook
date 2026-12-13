@@ -12,15 +12,13 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Abre `http://localhost:3000` para entrar na demonstração ou `http://localhost:3000/auth/login` para experimentar o acesso. O botão **Preencher conta de demonstração** indica as credenciais fictícias. A primeira visita à área de trabalho abre a demonstração directamente. Depois de terminar sessão, o separador volta ao login.
-
-Os registos são fictícios e as alterações persistem em `localStorage` neste navegador. Para repor a demonstração, apaga a chave `lukaya:caderneta:v1` nos dados do site. As telas seguem o contrato do backend para os campos e as regras do MVP. A autenticação é simulada nesta etapa. [Backend e contrato do MVP](../../docs/backend-mvp.md)
+Abre `http://localhost:3000` e entra com uma conta do backend. O servidor do frontend usa `API_BACKEND_URL` para comunicar com o AdonisJS. Por omissão, usa `http://127.0.0.1:3333`. [Configuração com Docker e contas de teste](../../docs/implementacao/integracao-frontend-api.md)
 
 ## Organização
 
 - `app/` contém as rotas, os formulários e as listas.
 - `components/ui/` contém os componentes shadcn/ui. `components/caderneta/` contém os elementos partilhados da aplicação.
-- `lib/demo-data.ts` contém os dados fictícios. `lib/caderneta.ts` mantém o armazenamento local.
+- `lib/api.ts` centraliza os pedidos do navegador e `lib/contratos.ts` define os formatos da API. `app/api/caderneta/` encaminha os pedidos e mantém o cookie de sessão.
 - `app/globals.css` aplica a tipografia, os raios e as superfícies do design system. A cor principal da Lukaya é `#584f84`. [Design system](../../docs/DESIGN.md)
 
 ## Usabilidade
@@ -50,4 +48,4 @@ pnpm exec playwright install chromium
 pnpm test
 ```
 
-Os testes Playwright exercitam os fluxos em Chromium e incluem verificações automáticas de acessibilidade com axe.
+Os testes Playwright usam uma instância AdonisJS com PostgreSQL dedicado e incluem verificações de acessibilidade com axe. [Preparar o ambiente de teste](../../docs/implementacao/integracao-frontend-api.md#testes-de-integração)

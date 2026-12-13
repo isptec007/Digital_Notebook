@@ -24,7 +24,9 @@ export default class OcorrenciasController {
       pagina = 1,
       por_pagina: porPagina = 20,
     } = await ocorrenciaFiltrosValidator.validate(request.qs())
-    const query = Ocorrencia.query().orderBy('ocorrida_em', 'desc').orderBy('id', 'desc')
+    const query = Ocorrencia.queryComContagens()
+      .orderBy('ocorrida_em', 'desc')
+      .orderBy('id', 'desc')
     if (pesquisa) query.whereILike('titulo', `%${pesquisa}%`)
     if (data) {
       const inicio = data.setZone('Africa/Luanda', { keepLocalTime: true }).startOf('day')
@@ -61,12 +63,14 @@ export default class OcorrenciasController {
 
   /** Mostra a ocorrência, os alunos envolvidos e as medidas de cada um. */
   async show({ params }: HttpContext) {
-    return Ocorrencia.query()
+    const ocorrencia = await Ocorrencia.query()
       .where('id', params.id)
+      .preload('autor', (autor) => autor.select('id', 'full_name'))
       .preload('envolvidos', (envolvidos) =>
         envolvidos.orderBy('id').preload('aluno').preload('turmaNaOcorrencia').preload('medidas')
       )
       .firstOrFail()
+    return { ...ocorrencia.serialize(), autor: { nome: ocorrencia.autor.fullName } }
   }
 
   /** Actualiza a ocorrência sem alterar a autoria e sincroniza os envolvidos quando indicados. */
