@@ -36,7 +36,7 @@
 
 | **Membro** | **Ontem** | **Hoje** | **Impedimentos** |
 |---|---|---|---|
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Arquimedes** | testar as rotas | testar as rotas | nenhum |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Gustavo** | Desenhar o diagrama de casos de uso | Desenhar o diagrama de casos de uso | Mal estar |
@@ -63,7 +63,7 @@
 
 | **Membro** | **Ontem** | **Hoje** | **Impedimentos** |
 |---|---|---|---|
-| **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Arquimedes** | testar as rotas | testar as rotas | testar as rotas |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
