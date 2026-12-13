@@ -48,6 +48,12 @@ Configurar a estrutura do projeto, definir as Issues a serem trabalhadas e criar
 - Criação do backlog inicial do produto.
 - Organização e planeamento das atividades da equipa.
 
+### Contribuição de Evandro
+
+- Criei a estrutura inicial do repositório e dos ficheiros do projecto. [Estrutura inicial](https://github.com/isptec007/Digital_Notebook/commit/1f2fe78)
+- Documentei os requisitos da Caderneta Digital e o processo de trabalho da equipa. [Requisitos e processo](https://github.com/isptec007/Digital_Notebook/commit/a5d4bbd)
+- Preparei o README inicial com a apresentação do projecto. [README inicial](https://github.com/isptec007/Digital_Notebook/commit/05dfefc)
+
 ### Incremento Técnico
 Foi estabelecida a base organizacional e técnica do Digital Notebook, através da configuração da estrutura inicial do projeto, da criação do repositório e da definição do backlog que orientará o desenvolvimento nas Sprints seguintes.
 

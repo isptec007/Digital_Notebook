@@ -44,7 +44,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo** | Desenhar o diagrama de casos de uso | Desenhar o diagrama de casos de uso | Mal estar |
 
 ### Dia2
@@ -53,7 +53,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Simplifiquei os modelos e as migrações, com uma por tabela. Implementei o backend do MVP e corrigi a consulta de alunos por ID, com filtro por número de processo. [MVP do backend](https://github.com/isptec007/Digital_Notebook/commit/410c75a) · [Consulta de alunos](https://github.com/isptec007/Digital_Notebook/commit/5be0c96) | Arranque com o histórico antigo de migrações. Recriei o volume de desenvolvimento e validei o backend com o novo esquema. |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ### Dia3
@@ -62,7 +62,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Concluí o backend do MVP, a documentação e os testes funcionais. | Sem registo individual | Sem impedimentos registados |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ### Dia4
@@ -71,7 +71,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ## Sprint Review

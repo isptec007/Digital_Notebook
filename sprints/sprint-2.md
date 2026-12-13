@@ -24,7 +24,7 @@ criar os modulos autenticação, turmas, alunos e ocorrências
 |---|---|---|---|
 | Arquimedes | — | — | — |
 | Delfina | — | — | — |
-| Evandro | — | — | — |
+| Evandro | Documentei a estrutura, os requisitos e o processo na Sprint 1. | Sem registo individual | Sem impedimentos registados |
 | Gustavo | Nenhuma | Vou criar a estrutura de pastas do frontend | Nenhum |
 
 ### Dia 2
@@ -33,7 +33,7 @@ criar os modulos autenticação, turmas, alunos e ocorrências
 |---|---|---|---|
 | Arquimedes | Nenhum | Criar a estrutura inicial do backend e preparar o ambiente Docker | Nenhum |
 | Delfina | — | — | — |
-| Evandro | — | — | — |
+| Evandro | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | Gustavo | Criar a estrutura de pastas do frontend | Mapear as telas da caderneta digital | Nenhum |
 
 ### Dia 4
@@ -42,7 +42,7 @@ criar os modulos autenticação, turmas, alunos e ocorrências
 |---|---|---|---|
 | Arquimedes | Criar a estrutura do backend e preparar o ambiente Docker | Fazer o modelo conceitual | Nenhum |
 | Delfina | — | — | — |
-| Evandro | — | Configurar a estrutura inicial do backend, implementar o `docker-compose` e configurar o Swagger UI | Nenhum |
+| Evandro | Sem registo individual | Configurei o backend AdonisJS com PostgreSQL, Docker Compose e Swagger UI. [Configuração do backend](https://github.com/isptec007/Digital_Notebook/commit/4b1cb15) | Nenhum |
 | Gustavo | Mapear as telas da caderneta digital | Nenhuma | Nenhum |
   
   

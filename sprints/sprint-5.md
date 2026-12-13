@@ -47,7 +47,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ### Dia2
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Sincronizei o ramo de trabalho com a `main` e preparei o texto do PR do backend. [Sincronização da branch](https://github.com/isptec007/Digital_Notebook/commit/53e1206) | Sem impedimentos registados |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ### Dia3
@@ -65,7 +65,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sincronizei o ramo de trabalho e preparei a descrição do PR do backend. | Sem registo individual | Sem impedimentos registados |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ### Dia4
@@ -74,7 +74,7 @@
 |---|---|---|---|
 | **Arquimedes** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 | **Delfina** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
-| **Evandro** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
+| **Evandro** | Sem registo individual | Implementei as telas responsivas, liguei-as à API e validei o fluxo no Docker. No ambiente local, acrescentei a página inicial pública e a inscrição de coordenadores por convite. Passaram 10 testes do backend e 7 testes Playwright. [Interfaces](https://github.com/isptec007/Digital_Notebook/commit/0349979) · [Integração com a API](https://github.com/isptec007/Digital_Notebook/commit/ca006d7) | O push foi recusado porque a `main` remota tinha alterações novas. Integrei-as com `rebase` e voltei a enviar. |
 | **Gustavo** | *[Preencher]* | *[Preencher]* | *[Preencher]* |
 
 ## Sprint Review

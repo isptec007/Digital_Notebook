@@ -45,7 +45,7 @@
 | -------------- | ------------- | --------------------------------------- | ---------------- |
 | **Arquimedes** | nenhuma       | Finalizar modelo conceptual e lógico     | nenhum           |
 | **Delfina**    | *[Preencher]* | *[Preencher]*                            | *[Preencher]*    |
-| **Evandro**    | *[Preencher]* | *[Preencher]*                            | *[Preencher]*    |
+| **Evandro** | Configuração do backend, do Docker e do Swagger concluída na Sprint 2. | Sem registo individual | Sem impedimentos registados |
 | **Gustavo**    | nenhuma       | Coordenar o planeamento da sprint        | nenhum           |
 
 ### Dia2
@@ -54,7 +54,7 @@
 | -------------- | ---------------------------- | ------------------------------------------------------- | ---------------- |
 | **Arquimedes** | Finalizar modelo lógico      | Criar migrations e models                               | nenhum           |
 | **Delfina**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
-| **Evandro**    | *[Preencher]*                | *[Preencher]*                                           | *[Preencher]*    |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo**    | Coordenar o planeamento      | Prototipar a tela de login e navegação entre as páginas | *[Preencher]*    |
 
 ### Dia3
@@ -63,7 +63,7 @@
 | -------------- | ----------------------------- | ------------------------------------------------------------------ | ---------------- |
 | **Arquimedes** | Criar migrations e models     | Implementar as rotas e os controllers                              | nenhum           |
 | **Delfina**    | *[Preencher]*                 | *[Preencher]*                                                      | *[Preencher]*    |
-| **Evandro**    | *[Preencher]*                 | *[Preencher]*                                                      | *[Preencher]*    |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo**    | Prototipar login e navegação  | Prototipar as restantes telas da caderneta do coordenador do curso | nenhuma          |
 
 ### Dia4
@@ -72,7 +72,7 @@
 | -------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------- |
 | **Arquimedes** | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
 | **Delfina**    | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
-| **Evandro**    | *[Preencher]*                                                      | *[Preencher]*                                                                    | *[Preencher]*    |
+| **Evandro** | Sem registo individual | Sem registo individual | Sem impedimentos registados |
 | **Gustavo**    | Prototipar as telas restantes da caderneta do coordenador de turma | Desenhar o diagrama de casos de uso da caderneta digital do coordenador de turma | *[Preencher]*    |
 
 ## Sprint Review
