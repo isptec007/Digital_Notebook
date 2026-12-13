@@ -1,0 +1,61 @@
+
+Responsável: Delfina  
+Função: Product Owner  
+Equipa: Arquimedes, Delfina, Evandro e Gustavo  
+Período: 06/12/2026 a 09/12/2026
+
+1. Objectivo individual da Sprint
+
+Acompanhar e orientar o desenvolvimento das funcionalidades fundamentais da Caderneta Digital, garantindo que as prioridades da equipa estivessem alinhadas com as necessidades do coordenador de turno.
+
+ 2. Actividades desenvolvidas como Product Owner
+
+- Participar nas reuniões de planeamento e acompanhamento da Sprint.
+- Analisar e acompanhar as Issues seleccionadas para o desenvolvimento.
+- Participar nas discussões e tomadas de decisão sobre as funcionalidades do sistema.
+- Esclarecer requisitos relacionados com a gestão de turmas, alunos e ocorrências.
+- Acompanhar o desenvolvimento das funcionalidades de autenticação e controlo de acesso.
+- Contribuir para a definição das prioridades da equipa.
+- Acompanhar a elaboração do diagrama de casos de uso, verificando a representação das funcionalidades e dos actores do sistema.
+- Acompanhar o progresso das tarefas através do GitHub Projects.
+- Identificar funcionalidades pendentes e contribuir para a definição das prioridades da próxima Sprint.
+
+ 3. Reuniões diárias
+
+Dia 1 — 06/12/2026:** Participação na reunião diária, acompanhamento das tarefas pendentes da Sprint anterior e discussão das prioridades da equipa.
+
+Dia 2 — 07/12/2026:** Acompanhamento das actividades de desenvolvimento e participação nas discussões sobre a gestão de turmas e alunos.
+
+Dia 3 — 08/12/2026:** Acompanhamento da evolução das funcionalidades de ocorrências e discussão dos requisitos necessários ao funcionamento do sistema.
+
+Dia 4 — 09/12/2026:** Acompanhamento dos resultados da Sprint, análise das funcionalidades desenvolvidas e identificação das tarefas que deveriam transitar para a próxima Sprint.
+
+ 4. Impedimentos
+
+Não foram identificados impedimentos específicos relacionados com as minhas actividades enquanto Product Owner. No entanto, a falta de um computador pessoal continuou a limitar a minha participação directa nas actividades práticas de desenvolvimento.
+
+ 5. Sprint Review
+
+A meta da Sprint foi alcançada. A equipa conseguiu dar continuidade ao desenvolvimento das funcionalidades de gestão de turmas, alunos e ocorrências, bem como avançar com a documentação através do diagrama de casos de uso.
+
+O acompanhamento das funcionalidades permitiu identificar os avanços realizados e os aspectos que ainda precisavam de melhoria.
+
+ 6. Sprint Retrospective
+
+O que funcionou bem:**
+- Participação da equipa no desenvolvimento das funcionalidades previstas.
+- Evolução dos módulos de gestão de turmas, alunos e ocorrências.
+- Utilização do GitHub Projects para acompanhar as tarefas.
+- Elaboração do diagrama de casos de uso.
+
+O que precisa melhorar:
+- Reforçar a comunicação entre os membros da equipa.
+- Melhorar a gestão do tempo e o acompanhamento das Issues.
+- Acompanhar regularmente as tarefas em progresso.
+- Realizar testes contínuos às funcionalidades.
+
+Plano de melhoria para a próxima Sprint:
+- Priorizar o desenvolvimento do registo e acompanhamento das medidas aplicadas aos alunos.
+- Acompanhar a implementação do histórico individual do aluno.
+- Acompanhar os testes de integração do MVP.
+- Participar na validação da aplicação e na definição das próximas prioridades.
