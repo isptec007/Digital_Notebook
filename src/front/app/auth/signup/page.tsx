@@ -1,3 +1,7 @@
+import { redirect } from "next/navigation";
+import { routes } from "@/lib/routes";
+
+/** Encaminha a antiga rota pública para a entrada das contas provisionadas. */
 export default function Signup() {
-    return <h1> Welcome to the Signup page</h1>;
+  redirect(routes.login);
 }

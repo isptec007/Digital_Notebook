@@ -1,186 +1,183 @@
+"use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import {
-  GraduationCap,
-  Users,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ClipboardCheck,
   ClipboardList,
-  AlertCircle,
-  Clock3,
-  CheckCircle2,
+  GraduationCap,
+  Plus,
+  Users,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  IconTile,
+  MeasureBadge,
+  PageHeading,
+  Panel,
+  PanelHeading,
+  QuickLink,
+} from "@/components/caderneta/ui";
+import { formatDate, recent, useCaderneta } from "@/lib/caderneta";
+import { routes } from "@/lib/routes";
 
-const indicators = [
-  {
-    title: "Turmas acompanhadas",
-    value: "12",
-    description: "Turmas sob coordenação",
-    icon: GraduationCap,
-  },
-  {
-    title: "Alunos registados",
-    value: "348",
-    description: "Total de alunos",
-    icon: Users,
-  },
-  {
-    title: "Ocorrências registadas",
-    value: "24",
-    description: "Neste período",
-    icon: ClipboardList,
-  },
-  {
-    title: "Ocorrências pendentes",
-    value: "05",
-    description: "Aguardam acompanhamento",
-    icon: AlertCircle,
-  },
-];
-
-const activities = [
-  {
-    title: "Ocorrência registada",
-    description: "Turma 10.ª A · João Manuel",
-    time: "Hoje, 10:35",
-    status: "Pendente",
-  },
-  {
-    title: "Medida disciplinar aplicada",
-    description: "Turma 11.ª B · Carlos António",
-    time: "Hoje, 09:20",
-    status: "Concluída",
-  },
-  {
-    title: "Relatório de turma actualizado",
-    description: "Turma 12.ª C",
-    time: "Ontem, 15:40",
-    status: "Concluída",
-  },
-];
-
+/** Resume os dados da Caderneta e oferece atalhos para os fluxos principais. */
 export default function Dashboard() {
+  const { turmas, alunos, ocorrencias, medidas } = useCaderneta();
+  const indicators = [
+    { label: "Turmas", value: turmas.length, icon: GraduationCap, href: routes.turmas },
+    { label: "Alunos", value: alunos.length, icon: Users, href: routes.alunos },
+    { label: "Ocorrências", value: ocorrencias.length, icon: ClipboardList, href: routes.ocorrencias },
+    { label: "Medidas registadas", value: medidas.length, icon: ClipboardCheck, href: routes.medidas },
+  ];
+  const anoLectivo = turmas
+    .map((turma) => turma.ano_lectivo)
+    .sort()
+    .at(-1);
+
   return (
     <>
-      <section className="mb-8">
-        <h2 className="text-2xl font-bold tracking-tight">
-          Bom dia, Coordenador
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Aqui está o resumo da actividade escolar.
-        </p>
-      </section>
+      <PageHeading
+        title="Visão geral"
+        description="Acompanha a actividade escolar e acede aos registos da coordenação."
+        action={
+          <Button asChild size="lg">
+            <Link href={routes.ocorrencias + "?nova=1"}>
+              <Plus aria-hidden="true" /> Nova ocorrência
+            </Link>
+          </Button>
+        }
+      />
 
-      <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {indicators.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <article
-              key={item.title}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">
-                  {item.title}
-                </p>
-                <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
-                  <Icon size={19} />
-                </div>
-              </div>
-
-              <p className="text-3xl font-bold">{item.value}</p>
-              <p className="mt-2 text-xs text-slate-400">
-                {item.description}
-              </p>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white xl:col-span-2">
-          <div className="border-b border-slate-100 p-5">
-            <h3 className="font-semibold">Actividade recente</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Últimas actualizações da plataforma
+      <section className="relative isolate overflow-hidden rounded-2xl border border-primary/15 bg-accent">
+        <Image
+          src="/caderneta-editorial.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 78vw, 100vw"
+          className="-z-20 hidden object-cover object-[50%_52%] mix-blend-luminosity sm:block"
+          preload
+        />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-accent from-28% via-accent/95 via-44% to-transparent" />
+        <div className="flex min-h-[208px] flex-col items-start justify-center px-5 py-7 sm:px-8 sm:py-10">
+          {anoLectivo && (
+            <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-accent-foreground">
+              <CalendarDays className="size-4" aria-hidden="true" /> Ano lectivo {anoLectivo}
             </p>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {activities.map((activity) => (
-              <div
-                key={activity.title}
-                className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="mt-1 rounded-full bg-slate-100 p-2 text-slate-500">
-                    <Clock3 size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {activity.title}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {activity.description}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      {activity.time}
-                    </p>
-                  </div>
-                </div>
-
-                <span className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
-                  activity.status === "Pendente"
-                    ? "bg-amber-50 text-amber-700"
-                    : "bg-green-50 text-green-700"
-                }`}>
-                  {activity.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h3 className="font-semibold">Acompanhamento</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Estado das ocorrências
+          )}
+          <h2 className="max-w-[15ch] text-[28px] leading-[1.08] font-semibold tracking-[-0.055em] text-foreground sm:text-[40px]">
+            Olá, coordenadora.
+          </h2>
+          <p className="mt-3 max-w-[33ch] text-sm leading-relaxed text-accent-foreground">
+            Consulta as últimas ocorrências e dá seguimento aos registos do turno.
           </p>
-
-          <div className="mt-6 space-y-5">
-            <div>
-              <div className="mb-2 flex justify-between text-sm">
-                <span className="text-slate-600">Concluídas</span>
-                <span className="font-semibold">19</span>
-              </div>
-              <div className="h-2 rounded-full bg-slate-100">
-                <div className="h-full w-[79%] rounded-full bg-blue-600" />
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-2 flex justify-between text-sm">
-                <span className="text-slate-600">Pendentes</span>
-                <span className="font-semibold">05</span>
-              </div>
-              <div className="h-2 rounded-full bg-slate-100">
-                <div className="h-full w-[21%] rounded-full bg-amber-500" />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 rounded-lg bg-blue-50 p-4">
-            <div className="flex items-center gap-2 text-blue-700">
-              <CheckCircle2 size={18} />
-              <span className="text-sm font-semibold">
-                Acompanhamento activo
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-blue-700/80">
-              Existem 5 ocorrências que necessitam de acompanhamento.
-            </p>
-          </div>
         </div>
       </section>
+
+      <section
+        aria-label="Indicadores da Caderneta"
+        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
+      >
+        {indicators.map(({ label, value, icon, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group rounded-xl border bg-background p-4 hover:border-primary/40 sm:p-5"
+          >
+            <div className="mb-4 flex items-start justify-between gap-2">
+              <IconTile icon={icon} accent />
+              <ArrowRight
+                className="mt-1.5 hidden size-4 text-muted-foreground group-hover:text-primary sm:block"
+                aria-hidden="true"
+              />
+            </div>
+            <p className="text-[28px] leading-none font-semibold tracking-[-0.06em] tabular-nums">
+              {value}
+            </p>
+            <p className="mt-2 text-sm font-medium text-muted-foreground">{label}</p>
+          </Link>
+        ))}
+      </section>
+
+      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,1fr)]">
+        <Panel>
+          <PanelHeading
+            title="Ocorrências recentes"
+            description="Últimos registos da coordenação"
+            action={
+              <Button asChild variant="ghost" size="sm" className="text-accent-foreground">
+                <Link href={routes.ocorrencias}>
+                  Ver todas <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            }
+          />
+          {ocorrencias.length ? (
+            <ul className="divide-y border-t">
+              {recent(ocorrencias)
+                .slice(0, 4)
+                .map((ocorrencia) => (
+                  <li key={ocorrencia.id}>
+                    <Link
+                      href={routes.ocorrencias + "?id=" + ocorrencia.id}
+                      className="flex items-center gap-3 px-5 py-3 outline-offset-[-3px] hover:bg-muted sm:px-6"
+                    >
+                      <IconTile icon={ClipboardList} />
+                      <div className="min-w-0 grow">
+                        <p className="text-sm font-semibold">{ocorrencia.titulo}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {ocorrencia.local} · {formatDate(ocorrencia.ocorrida_em)}
+                        </p>
+                      </div>
+                      <span className="hidden sm:inline">
+                        <MeasureBadge
+                          count={
+                            medidas.filter((medida) => medida.ocorrencia_id === ocorrencia.id).length
+                          }
+                        />
+                      </span>
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+          ) : (
+            <Empty
+              icon={ClipboardList}
+              title="Sem ocorrências"
+              description="Os novos registos aparecem aqui."
+            />
+          )}
+        </Panel>
+
+        <Panel>
+          <PanelHeading title="Acesso rápido" />
+          <div className="grid gap-2 px-5 pb-5 sm:px-6">
+            <QuickLink
+              href={routes.alunos + "?novo=1"}
+              icon={Users}
+              title="Cadastrar aluno"
+              description="Criar ficha e associar uma turma"
+            />
+            <QuickLink
+              href={routes.medidas}
+              icon={ClipboardCheck}
+              title="Registar medida"
+              description="Documentar uma decisão individual"
+            />
+            <QuickLink
+              href={routes.historico}
+              icon={BookOpen}
+              title="Consultar histórico"
+              description="Ver ocorrências e medidas de um aluno"
+            />
+          </div>
+        </Panel>
+      </div>
     </>
   );
 }

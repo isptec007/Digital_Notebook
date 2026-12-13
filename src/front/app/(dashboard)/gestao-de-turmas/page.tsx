@@ -1,261 +1,211 @@
-
 "use client";
 
+import Link from "next/link";
+import { ArrowRight, GraduationCap, Pencil, Plus, Users } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  Search,
-  Plus,
-  GraduationCap,
-  MoreHorizontal,
-  Users,
-  Eye,
-  Pencil,
-} from "lucide-react";
+  Empty,
+  Feedback,
+  Field,
+  FormModal,
+  IconTile,
+  PageHeading,
+  Panel,
+  PanelHeading,
+  Results,
+  SearchField,
+  textField,
+} from "@/components/caderneta/ui";
+import { matches, nextId, updateCaderneta, useCaderneta } from "@/lib/caderneta";
+import type { Turma } from "@/lib/demo-data";
+import { routes } from "@/lib/routes";
 
-const initialClasses = [
-  {
-    id: 1,
-    name: "10.ª A",
-    course: "Ciências Fisicas e Biologicas",
-    director: "António Mambo",
-    students: 32,
-    shift: "Manhã",
-    status: "Activa",
-  },
-  {
-    id: 2,
-    name: "10.ª B",
-    course: "Ciências Económicas e Juridicas",
-    director: "Maria Sapalo",
-    students: 29,
-    shift: "Manhã",
-    status: "Activa",
-  },
-  {
-    id: 3,
-    name: "11.ª A",
-    course: "Ciências Sociais e Humanas",
-    director: "Carlos Cabaça",
-    students: 35,
-    shift: "Tarde",
-    status: "Activa",
-  },
-  {
-    id: 4,
-    name: "11.ª B",
-    course: "Ciências Económicas e Juridicas",
-    director: "Ana Cassequele",
-    students: 30,
-    shift: "Tarde",
-    status: "Activa",
-  },
-  {
-    id: 5,
-    name: "12.ª A",
-    course: "Ciências Fisicas e Biologicas",
-    director: "Menakuanzambi António",
-    students: 28,
-    shift: "Manhã",
-    status: "Inactiva",
-  },
-];
+/** Lista turmas e liga cada uma aos seus alunos. */
+export default function Turmas() {
+  const { turmas, alunos } = useCaderneta();
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<Turma | "nova" | null>(null);
+  const [message, setMessage] = useState("");
+  const turma = editing && editing !== "nova" ? editing : null;
+  const filtered = turmas.filter((item) => matches(query, item.codigo, item.nome, item.ano_lectivo));
 
-export default function GestaoDeTurmas() {
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("Todas");
-
-  const filteredClasses = initialClasses.filter((turma) => {
-    const matchesSearch =
-      turma.name.toLowerCase().includes(search.toLowerCase()) ||
-      turma.director.toLowerCase().includes(search.toLowerCase());
-
-    const matchesFilter =
-      filter === "Todas" || turma.status === filter;
-
-    return matchesSearch && matchesFilter;
-  });
+  /** Guarda a turma após confirmar os dados e a unicidade do código. */
+  function save(data: FormData) {
+    const fields = {
+      nome: textField(data, "nome"),
+      codigo: textField(data, "codigo"),
+      ano_lectivo: textField(data, "ano_lectivo"),
+    };
+    if (!fields.nome || !fields.codigo || !fields.ano_lectivo)
+      return "Preenche o nome, o código e o ano lectivo.";
+    if (turmas.some((item) => item.id !== turma?.id && item.codigo === fields.codigo))
+      return "Já existe uma turma com este código. Introduz um código diferente.";
+    updateCaderneta((current) => ({
+      ...current,
+      turmas: turma
+        ? current.turmas.map((item) => (item.id === turma.id ? { ...item, ...fields } : item))
+        : [...current.turmas, { id: nextId(current.turmas), ...fields }],
+    }));
+    setQuery("");
+    setMessage(turma ? "Turma actualizada." : "Turma cadastrada.");
+  }
 
   return (
-    <div>
-      {/* Título e acção */}
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Gestão de Turmas</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Consulte e acompanhe as turmas da instituição.
-          </p>
+    <>
+      <PageHeading
+        title="Gestão de turmas"
+        description="Cadastra turmas, actualiza a sua identificação e consulta os alunos associados."
+        action={
+          <Button
+            size="lg"
+            onClick={() => {
+              setMessage("");
+              setEditing("nova");
+            }}
+          >
+            <Plus aria-hidden="true" /> Nova turma
+          </Button>
+        }
+      />
+      <Feedback message={message} />
+      <Panel>
+        <PanelHeading title="Turmas cadastradas" />
+        <div className="max-w-lg px-5 pb-5 sm:px-6">
+          <SearchField label="Pesquisar nome, código ou ano lectivo" value={query} onChange={setQuery} />
         </div>
-
-        <button
-          type="button"
-          onClick={() => alert("Indisponivel! Por favor, tente mais tarde.")}
-          className="flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+        {filtered.length ? (
+          <Table className="border-t">
+            <TableHeader>
+              <TableRow className="bg-muted/70">
+                <TableHead className="pl-5 sm:pl-6" scope="col">
+                  Turma
+                </TableHead>
+                <TableHead scope="col" className="hidden sm:table-cell">
+                  Ano lectivo
+                </TableHead>
+                <TableHead scope="col" className="hidden md:table-cell">
+                  Alunos
+                </TableHead>
+                <TableHead className="pr-5 text-right sm:pr-6" scope="col">
+                  Acções
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.map((item) => {
+                const count = alunos.filter((aluno) => aluno.turma_id === item.id).length;
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="py-2.5 pl-5 sm:pl-6">
+                      <div className="flex items-center gap-3">
+                        <span className="hidden sm:block">
+                          <IconTile icon={GraduationCap} accent />
+                        </span>
+                        <div>
+                          <p className="font-semibold wrap-anywhere whitespace-normal">{item.nome}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {item.codigo}
+                            <span className="sm:hidden"> · {item.ano_lectivo}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">{item.ano_lectivo}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <span className="inline-flex items-center gap-2 text-muted-foreground">
+                        <Users className="size-4" aria-hidden="true" />
+                        {count}
+                      </span>
+                    </TableCell>
+                    <TableCell className="pr-3 text-right sm:pr-6">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={"Editar turma " + item.nome}
+                        title="Editar turma"
+                        onClick={() => {
+                          setMessage("");
+                          setEditing(item);
+                        }}
+                      >
+                        <Pencil aria-hidden="true" />
+                      </Button>
+                      <Button asChild variant="ghost" size="icon">
+                        <Link
+                          href={routes.alunos + "?turma=" + item.id}
+                          aria-label={"Ver alunos da turma " + item.nome}
+                          title="Ver alunos"
+                        >
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        ) : (
+          <Empty
+            icon={GraduationCap}
+            title="Nenhuma turma encontrada"
+            description="Experimenta outro nome, código ou ano lectivo."
+            action={
+              query && (
+                <Button variant="outline" onClick={() => setQuery("")}>
+                  Limpar pesquisa
+                </Button>
+              )
+            }
+          />
+        )}
+        <Results count={filtered.length} singular="turma" plural="turmas" />
+      </Panel>
+      {editing && (
+        <FormModal
+          title={turma ? "Editar turma" : "Nova turma"}
+          description="Preenche os campos obrigatórios para identificar a turma."
+          onClose={() => setEditing(null)}
+          onSave={save}
         >
-          <Plus size={18} />
-          Nova turma
-        </button>
-      </div>
-
-      {/* Indicadores */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Total de turmas</p>
-            <GraduationCap className="text-blue-600" size={21} />
-          </div>
-          <p className="mt-3 text-2xl font-bold">05</p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Turmas activas</p>
-            <Users className="text-green-600" size={21} />
-          </div>
-          <p className="mt-3 text-2xl font-bold">04</p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Alunos distribuídos</p>
-            <Users className="text-violet-600" size={21} />
-          </div>
-          <p className="mt-3 text-2xl font-bold">154</p>
-        </div>
-      </div>
-
-      {/* Tabela */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="font-semibold">Lista de turmas</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Informação geral das turmas registadas.
-            </p>
-          </div>
-
-          <div className="flex gap-3">
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+          <Field id="turma-nome" label="Nome da turma">
+            <Input
+              id="turma-nome"
+              name="nome"
+              defaultValue={turma?.nome}
+              placeholder="Ex. 10.ª C"
+              required
+              maxLength={255}
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="turma-codigo" label="Código único">
+              <Input
+                id="turma-codigo"
+                name="codigo"
+                defaultValue={turma?.codigo}
+                placeholder="Ex. 10C"
+                required
+                maxLength={40}
               />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Pesquisar turma..."
-                className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-56"
+            </Field>
+            <Field id="turma-ano" label="Ano lectivo">
+              <Input
+                id="turma-ano"
+                name="ano_lectivo"
+                defaultValue={turma?.ano_lectivo}
+                placeholder="Ex. 2026/2027"
+                required
+                maxLength={255}
               />
-            </div>
-
-            <select
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="Todas">Todas</option>
-              <option value="Activa">Activas</option>
-              <option value="Inactiva">Inactivas</option>
-            </select>
+            </Field>
           </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-4 font-medium">Turma</th>
-                <th className="px-5 py-4 font-medium">Curso</th>
-                <th className="px-5 py-4 font-medium">Director de turma</th>
-                <th className="px-5 py-4 font-medium">Alunos</th>
-                <th className="px-5 py-4 font-medium">Turno</th>
-                <th className="px-5 py-4 font-medium">Estado</th>
-                <th className="px-5 py-4 font-medium">Acções</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {filteredClasses.map((turma) => (
-                <tr key={turma.id} className="transition hover:bg-slate-50">
-                  <td className="px-5 py-4 text-sm font-semibold">
-                    {turma.name}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {turma.course}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {turma.director}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {turma.students}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {turma.shift}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <span className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      turma.status === "Activa"
-                        ? "bg-green-50 text-green-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}>
-                      {turma.status}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        aria-label={`Consultar ${turma.name}`}
-                        title="Consultar"
-                        className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
-                      >
-                        <Eye size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label={`Editar ${turma.name}`}
-                        title="Editar"
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-                      >
-                        <Pencil size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label={`Mais opções para ${turma.name}`}
-                        title="Mais opções"
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-                      >
-                        <MoreHorizontal size={17} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredClasses.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
-                    Nenhuma turma encontrada.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="border-t border-slate-100 px-5 py-4 text-xs text-slate-500">
-          A apresentar {filteredClasses.length} de {initialClasses.length} turmas.
-        </div>
-      </section>
-    </div>
+        </FormModal>
+      )}
+    </>
   );
 }

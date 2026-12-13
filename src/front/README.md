@@ -1,93 +1,53 @@
-# Frontend — Caderneta Digital
+# Lukaya — Caderneta Digital
 
-Frontend da Caderneta Digital do Coordenador de Turno. Esta aplicação apresenta as interfaces do MVP para autenticação, gestão de turmas e alunos, ocorrências escolares e relatórios.
+Interface do coordenador de turno em Next.js, Tailwind CSS e shadcn/ui. Inclui login, visão geral, turmas, alunos, ocorrências, medidas e histórico individual.
 
-## Tecnologias
+## Executar
 
-- Next.js 16.4.6
-- React 19.3.0
-- TypeScript 5
-- Tailwind CSS 4.3.3
-- pnpm 12.16.1
-- ESLint 9
-
-## Pré-requisitos
-
-- Git
-- Node.js 20.9.0 ou superior
-- pnpm 12.16.1
-
-Para activar a versão do pnpm utilizada pelo projecto:
+A partir de `src/front`, com Node.js 22.12 ou superior e pnpm 12.16.1:
 
 ```bash
 corepack enable
-corepack prepare pnpm@12.16.1 --activate
-```
-
-Confirme as ferramentas instaladas:
-
-```bash
-node --version
-pnpm --version
-git --version
-```
-
-## Instalação
-
-Na raiz do repositório:
-
-```bash
-git clone https://github.com/isptec007/Digital_Notebook.git
-cd Digital_Notebook/src/front
 pnpm install --frozen-lockfile
-```
-
-Se o projecto já tiver sido clonado, execute apenas:
-
-```bash
-cd Digital_Notebook/src/front
-pnpm install --frozen-lockfile
-```
-
-O frontend deve ser executado a partir desta pasta porque é nela que existem o `package.json` e o `pnpm-lock.yaml`.
-
-## Executar em desenvolvimento
-
-```bash
 pnpm dev
 ```
 
-A aplicação estará disponível em `http://localhost:3000`.
+Abre `http://localhost:3000` para entrar na demonstração ou `http://localhost:3000/auth/login` para experimentar o acesso. O botão **Preencher conta de demonstração** indica as credenciais fictícias. A primeira visita à área de trabalho abre a demonstração directamente. Depois de terminar sessão, o separador volta ao login.
 
-O servidor é actualizado automaticamente após alterações aos ficheiros da pasta `app`.
+Os registos são fictícios e as alterações persistem em `localStorage` neste navegador. Para repor a demonstração, apaga a chave `lukaya:caderneta:v1` nos dados do site. As telas seguem o contrato do backend para os campos e as regras do MVP. A autenticação é simulada nesta etapa. [Backend e contrato do MVP](../../docs/backend-mvp.md)
 
-## Comandos disponíveis
+## Organização
 
-| Comando | Descrição |
-|---|---|
-| `pnpm dev` | Inicia o servidor de desenvolvimento |
-| `pnpm lint` | Executa o ESLint |
-| `pnpm build` | Compila e valida a aplicação para produção |
-| `pnpm start` | Inicia a versão compilada localmente |
+- `app/` contém as rotas, os formulários e as listas.
+- `components/ui/` contém os componentes shadcn/ui. `components/caderneta/` contém os elementos partilhados da aplicação.
+- `lib/demo-data.ts` contém os dados fictícios. `lib/caderneta.ts` mantém o armazenamento local.
+- `app/globals.css` aplica a tipografia, os raios e as superfícies do design system. A cor principal da Lukaya é `#584f84`. [Design system](../../docs/DESIGN.md)
 
-Depois de `pnpm build`, execute `pnpm start` para testar o resultado de produção.
+## Usabilidade
 
-## Estrutura principal
+| Heurística | Aplicação |
+| --- | --- |
+| Visibilidade do estado | Navegação activa, contagem de resultados e confirmação ao guardar. |
+| Linguagem familiar | Termos usados pela coordenação e datas apresentadas no fuso de Luanda. |
+| Controlo do utilizador | Cancelamento, Escape, regresso às listas e reposição dos filtros. |
+| Consistência | Mesmos botões, campos e padrões de navegação em todos os módulos do MVP. |
+| Prevenção de erros | Campos obrigatórios, rejeição de duplicados e selecção de medidas limitada aos envolvidos. |
+| Reconhecimento | Campos com rótulos e alunos identificados pelo nome e número de processo. |
+| Eficiência | Atalhos, filtros e ligações entre a ficha, a ocorrência e o histórico. |
+| Design minimalista | Uma acção principal por tela e detalhes secundários nas páginas de consulta. |
+| Recuperação de erros | Mensagens com instruções de correcção e preservação dos campos preenchidos. |
+| Ajuda | Página de ajuda com os percursos principais e indicação da demonstração. |
 
-```text
-src/front/
-├── app/                 # Páginas e layouts do App Router
-├── public/              # Ficheiros estáticos
-├── next.config.ts       # Configuração do Next.js
-├── package.json         # Dependências e scripts
-├── pnpm-lock.yaml       # Versões exactas das dependências
-└── tsconfig.json        # Configuração do TypeScript
+Referência de usabilidade. [As dez heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/)
+
+## Verificar
+
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+pnpm exec playwright install chromium
+pnpm test
 ```
 
-## Variáveis de ambiente
-
-Neste estado do projecto, o frontend inicia sem configuração adicional. Caso o backend seja integrado e necessite de uma API, a configuração local deverá ser adicionada a um ficheiro `src/front/.env.local`. Não partilhe ou versione secrets nesse ficheiro.
-
-## Backend
-
-Ainda não existe uma implementação em `src/back/`. A tecnologia do backend ainda não foi definida pela equipa. Enquanto a API não estiver disponível, o frontend funciona apenas com os recursos implementados no repositório.
+Os testes Playwright exercitam os fluxos em Chromium e incluem verificações automáticas de acessibilidade com axe.

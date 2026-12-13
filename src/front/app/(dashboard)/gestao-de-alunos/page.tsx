@@ -1,311 +1,300 @@
-
 "use client";
 
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, BookOpen, GraduationCap, Pencil, Plus, Users } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  Search,
-  Plus,
-  Users,
-  UserCheck,
-  UserX,
-  Eye,
-  Pencil,
-  MoreHorizontal,
-} from "lucide-react";
+  BackLink,
+  Empty,
+  Feedback,
+  Field,
+  FormModal,
+  IconTile,
+  PageHeading,
+  Panel,
+  PanelHeading,
+  Results,
+  SearchField,
+  TurmaSelect,
+  textField,
+} from "@/components/caderneta/ui";
+import { matches, nextId, updateCaderneta, useCaderneta } from "@/lib/caderneta";
+import type { Aluno } from "@/lib/demo-data";
+import { routes } from "@/lib/routes";
 
-const students = [
-  {
-    id: 1,
-    name: "João Manuel",
-    number: "ALU-2026-001",
-    gender: "Masculino",
-    class: "10.ª A",
-    age: 16,
-    status: "Activo",
-  },
-  {
-    id: 2,
-    name: "Maria Cristiano",
-    number: "ALU-2026-002",
-    gender: "Feminino",
-    class: "10.ª A",
-    age: 15,
-    status: "Activo",
-  },
-  {
-    id: 3,
-    name: "Carlos Morais",
-    number: "ALU-2026-003",
-    gender: "Masculino",
-    class: "11.ª B",
-    age: 17,
-    status: "Activo",
-  },
-  {
-    id: 4,
-    name: "Antoine Griezman",
-    number: "ALU-2026-004",
-    gender: "Masculino",
-    class: "12.ª A",
-    age: 18,
-    status: "Inactivo",
-  },
-  {
-    id: 5,
-    name: "Paulo Simão",
-    number: "ALU-2026-005",
-    gender: "Masculino",
-    class: "11.ª A",
-    age: 17,
-    status: "Activo",
-  },
-  {
-    id: 6,
-    name: "Isabel Vuvukieto",
-    number: "ALU-2026-006",
-    gender: "Feminino",
-    class: "10.ª B",
-    age: 16,
-    status: "Activo",
-  },
-];
+/** Pesquisa alunos e mantém a ficha, a edição e o histórico ligados entre si. */
+export default function Alunos() {
+  const { alunos, turmas } = useCaderneta();
+  const router = useRouter();
+  const params = useSearchParams();
+  const id = params.get("id");
+  const turmaParam = params.get("turma") ?? "";
+  const createFromLink = params.get("novo") === "1";
+  const [query, setQuery] = useState("");
+  const [chosenTurma, setChosenTurma] = useState<{ source: string; value: string }>();
+  const [editing, setEditing] = useState<Aluno | "novo" | null>(null);
+  const [message, setMessage] = useState("");
+  const turmaFilter = chosenTurma?.source === turmaParam ? chosenTurma.value : turmaParam;
+  const aluno = alunos.find((item) => String(item.id) === id);
+  const turmaActual = turmas.find((turma) => turma.id === aluno?.turma_id);
+  const editAluno = editing && editing !== "novo" ? editing : null;
+  const filtered = alunos.filter(
+    (item) =>
+      (!turmaFilter || String(item.turma_id) === turmaFilter) &&
+      matches(query, item.nome, item.numero_processo),
+  );
 
-export default function GestaoDeAlunos() {
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("Todos");
-  const [classFilter, setClassFilter] = useState("Todas");
+  /** Mantém os filtros ao fechar um formulário. */
+  function close() {
+    setEditing(null);
+    if (createFromLink) {
+      const updated = new URLSearchParams(params.toString());
+      updated.delete("novo");
+      router.replace(routes.alunos + (updated.size ? "?" + updated.toString() : ""), { scroll: false });
+    }
+  }
 
-  const filteredStudents = students.filter((student) => {
-    const matchesSearch =
-      student.name.toLowerCase().includes(search.toLowerCase()) ||
-      student.number.toLowerCase().includes(search.toLowerCase());
+  /** Cria ou actualiza a ficha, mantendo o histórico da turma nas ocorrências. */
+  function save(data: FormData) {
+    const fields = {
+      nome: textField(data, "nome"),
+      numero_processo: textField(data, "numero_processo"),
+      turma_id: Number(data.get("turma_id")),
+    };
+    if (!fields.nome || !fields.numero_processo || !turmas.some((item) => item.id === fields.turma_id))
+      return "Preenche o nome, o número de processo e selecciona uma turma.";
+    if (
+      alunos.some((item) => item.id !== editAluno?.id && item.numero_processo === fields.numero_processo)
+    )
+      return "Este número de processo já pertence a outro aluno. Confere o número e volta a tentar.";
+    updateCaderneta((current) => ({
+      ...current,
+      alunos: editAluno
+        ? current.alunos.map((item) => (item.id === editAluno.id ? { ...item, ...fields } : item))
+        : [...current.alunos, { id: nextId(current.alunos), ...fields }],
+    }));
+    setQuery("");
+    setMessage(editAluno ? "Ficha do aluno actualizada." : "Aluno cadastrado.");
+  }
 
-    const matchesStatus =
-      statusFilter === "Todos" || student.status === statusFilter;
-
-    const matchesClass =
-      classFilter === "Todas" || student.class === classFilter;
-
-    return matchesSearch && matchesStatus && matchesClass;
-  });
+  const tableHref = routes.alunos + (turmaFilter ? "?turma=" + turmaFilter : "");
 
   return (
-    <div>
-      {/* Cabeçalho */}
-      <section className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Gestão de Alunos
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Consulte e acompanhe os alunos da instituição.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => alert("Formulário de registo de aluno será implementado a seguir.")}
-          className="flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+    <>
+      {id ? <BackLink href={tableHref}>Voltar aos alunos</BackLink> : null}
+      <PageHeading
+        title={aluno?.nome ?? (id ? "Ficha do aluno" : "Gestão de alunos")}
+        description={
+          id
+            ? "Identificação, turma actual e acesso ao histórico individual."
+            : "Pesquisa por nome ou número de processo e gere as fichas dos alunos."
+        }
+        action={
+          aluno ? (
+            <Button
+              size="lg"
+              onClick={() => {
+                setMessage("");
+                setEditing(aluno);
+              }}
+            >
+              <Pencil aria-hidden="true" /> Editar aluno
+            </Button>
+          ) : (
+            !id && (
+              <Button
+                size="lg"
+                onClick={() => {
+                  setMessage("");
+                  setEditing("novo");
+                }}
+                disabled={!turmas.length}
+              >
+                <Plus aria-hidden="true" /> Novo aluno
+              </Button>
+            )
+          )
+        }
+      />
+      <Feedback message={message} />
+      {id ? (
+        <Panel>
+          {aluno ? (
+            <>
+              <PanelHeading
+                title="Dados do aluno"
+                action={
+                  <Button asChild variant="outline">
+                    <Link href={routes.historico + "?aluno=" + aluno.id}>
+                      <BookOpen aria-hidden="true" /> Ver histórico
+                    </Link>
+                  </Button>
+                }
+              />
+              <dl className="grid gap-4 border-t p-5 sm:grid-cols-3 sm:p-6">
+                <div>
+                  <dt className="text-sm text-muted-foreground">Número de processo</dt>
+                  <dd className="mt-1 font-semibold">{aluno.numero_processo}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">Turma actual</dt>
+                  <dd className="mt-1 font-semibold">{turmaActual?.nome}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">Ano lectivo</dt>
+                  <dd className="mt-1 font-semibold">{turmaActual?.ano_lectivo}</dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <Empty
+              icon={Users}
+              title="Aluno não encontrado"
+              description="Volta à lista e selecciona um aluno disponível."
+            />
+          )}
+        </Panel>
+      ) : (
+        <Panel>
+          <PanelHeading title="Alunos cadastrados" />
+          <div className="grid gap-3 px-5 pb-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:px-6">
+            <SearchField
+              label="Pesquisar nome ou número de processo"
+              value={query}
+              onChange={setQuery}
+            />
+            <TurmaSelect
+              turmas={turmas}
+              aria-label="Filtrar por turma actual"
+              placeholder="Todas as turmas"
+              value={turmaFilter}
+              className="h-11 text-sm"
+              onChange={(event) => setChosenTurma({ source: turmaParam, value: event.target.value })}
+            />
+          </div>
+          {filtered.length ? (
+            <Table className="border-t">
+              <TableHeader>
+                <TableRow className="bg-muted/70">
+                  <TableHead className="pl-5 sm:pl-6" scope="col">
+                    Aluno
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell" scope="col">
+                    N.º de processo
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell" scope="col">
+                    Turma actual
+                  </TableHead>
+                  <TableHead className="pr-5 text-right sm:pr-6" scope="col">
+                    Ficha
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="py-2.5 pl-5 sm:pl-6">
+                      <div className="flex items-center gap-3">
+                        <span className="hidden sm:block">
+                          <IconTile icon={Users} />
+                        </span>
+                        <div>
+                          <p className="font-semibold wrap-anywhere whitespace-normal">{item.nome}</p>
+                          <p className="mt-1 text-xs text-muted-foreground sm:hidden">
+                            {item.numero_processo} ·{" "}
+                            {turmas.find((turma) => turma.id === item.turma_id)?.nome}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">{item.numero_processo}</TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {turmas.find((turma) => turma.id === item.turma_id)?.nome}
+                    </TableCell>
+                    <TableCell className="pr-3 text-right sm:pr-6">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link
+                          href={tableHref + (turmaFilter ? "&id=" : "?id=") + item.id}
+                          aria-label={"Abrir ficha de " + item.nome}
+                          title="Abrir ficha"
+                        >
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <Empty
+              icon={turmas.length ? Users : GraduationCap}
+              title="Nenhum aluno encontrado"
+              description={
+                turmas.length
+                  ? "Experimenta outra pesquisa ou escolhe uma turma diferente."
+                  : "Cadastra uma turma antes de adicionar alunos."
+              }
+              action={
+                turmas.length ? (
+                  (query || turmaFilter) && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setQuery("");
+                        setChosenTurma({ source: turmaParam, value: "" });
+                      }}
+                    >
+                      Limpar filtros
+                    </Button>
+                  )
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link href={routes.turmas}>Gerir turmas</Link>
+                  </Button>
+                )
+              }
+            />
+          )}
+          <Results count={filtered.length} singular="aluno" plural="alunos" />
+        </Panel>
+      )}
+      {(editing || createFromLink) && (
+        <FormModal
+          title={editAluno ? "Editar aluno" : "Novo aluno"}
+          description="Preenche os dados para identificar o aluno e a sua turma actual."
+          onClose={close}
+          onSave={save}
         >
-          <Plus size={18} />
-          Novo aluno
-        </button>
-      </section>
-
-      {/* Indicadores */}
-      <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Total de alunos</p>
-            <Users size={21} className="text-blue-600" />
-          </div>
-          <p className="mt-3 text-2xl font-bold">348</p>
-          <p className="mt-1 text-xs text-slate-400">Alunos registados</p>
-        </article>
-
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Alunos activos</p>
-            <UserCheck size={21} className="text-green-600" />
-          </div>
-          <p className="mt-3 text-2xl font-bold">326</p>
-          <p className="mt-1 text-xs text-slate-400">Matrículas activas</p>
-        </article>
-
-        <article className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">Alunos inactivos</p>
-            <UserX size={21} className="text-amber-600" />
-          </div>
-          <p className="mt-3 text-2xl font-bold">22</p>
-          <p className="mt-1 text-xs text-slate-400">Matrículas inactivas</p>
-        </article>
-      </section>
-
-      {/* Lista de alunos */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-
-        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 xl:flex-row xl:items-center">
-          <div>
-            <h2 className="font-semibold">Lista de alunos</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Informação dos alunos registados.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {/* Pesquisa */}
-            <div className="relative">
-              <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Nome ou número..."
-                className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-56"
-              />
-            </div>
-
-            {/* Filtro por turma */}
-            <select
-              value={classFilter}
-              onChange={(event) => setClassFilter(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="Todas">Todas as turmas</option>
-              <option value="10.ª A">10.ª A</option>
-              <option value="10.ª B">10.ª B</option>
-              <option value="11.ª A">11.ª A</option>
-              <option value="11.ª B">11.ª B</option>
-              <option value="12.ª A">12.ª A</option>
-            </select>
-
-            {/* Filtro por estado */}
-            <select
-              value={statusFilter}
-              onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="Todos">Todos os estados</option>
-              <option value="Activo">Activos</option>
-              <option value="Inactivo">Inactivos</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Tabela */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-4 font-medium">Aluno</th>
-                <th className="px-5 py-4 font-medium">N.º de matrícula</th>
-                <th className="px-5 py-4 font-medium">Turma</th>
-                <th className="px-5 py-4 font-medium">Idade</th>
-                <th className="px-5 py-4 font-medium">Estado</th>
-                <th className="px-5 py-4 font-medium">Acções</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {filteredStudents.map((student) => (
-                <tr key={student.id} className="transition hover:bg-slate-50">
-
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">
-                        {student.name
-                          .split(" ")
-                          .map((part) => part[0])
-                          .slice(0, 2)
-                          .join("")}
-                      </div>
-
-                      <div>
-                        <p className="text-sm font-semibold">
-                          {student.name}
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          {student.gender}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {student.number}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {student.class}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-slate-600">
-                    {student.age} anos
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <span className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      student.status === "Activo"
-                        ? "bg-green-50 text-green-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}>
-                      {student.status}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        title="Consultar aluno"
-                        aria-label={`Consultar ${student.name}`}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600"
-                      >
-                        <Eye size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Editar aluno"
-                        aria-label={`Editar ${student.name}`}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-                      >
-                        <Pencil size={17} />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Mais opções"
-                        aria-label={`Mais opções para ${student.name}`}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-                      >
-                        <MoreHorizontal size={17} />
-                      </button>
-                    </div>
-                  </td>
-
-                </tr>
-              ))}
-
-              {filteredStudents.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-500">
-                    Nenhum aluno encontrado.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="border-t border-slate-100 px-5 py-4 text-xs text-slate-500">
-          A apresentar {filteredStudents.length} de {students.length} alunos.
-        </div>
-      </section>
-    </div>
+          <Field id="aluno-nome" label="Nome completo">
+            <Input id="aluno-nome" name="nome" defaultValue={editAluno?.nome} required maxLength={255} />
+          </Field>
+          <Field id="aluno-processo" label="Número de processo">
+            <Input
+              id="aluno-processo"
+              name="numero_processo"
+              defaultValue={editAluno?.numero_processo}
+              placeholder="Ex. P-2026-013"
+              required
+              maxLength={255}
+            />
+          </Field>
+          <Field id="aluno-turma" label="Turma actual">
+            <TurmaSelect
+              id="aluno-turma"
+              name="turma_id"
+              turmas={turmas}
+              placeholder="Seleccionar turma"
+              required
+              defaultValue={editAluno?.turma_id ?? turmaFilter}
+            />
+          </Field>
+        </FormModal>
+      )}
+    </>
   );
 }
